@@ -1,0 +1,534 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<script>(function(){try{var s=JSON.parse(sessionStorage.getItem("bmc_staff_session")||"null");if(!s||!s.username){window.location.href="../../index.html";}}catch(e){window.location.href="../../index.html";}})();</script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>File Movement Tracker - Batticaloa Municipal Council</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+    :root {
+        --primary: #1a2e5a;
+        --primary-dark: #0f1f40;
+        --primary-light: #243d7a;
+        --gold: #c9a227;
+        --gold-light: #e8bf45;
+        --gold-pale: #fef9ec;
+        --success: #2e7d4f;
+        --success-bg: rgba(46,125,79,0.08);
+        --danger: #c0392b;
+        --danger-bg: rgba(192,57,43,0.08);
+        --warning: #e67e22;
+        --warning-bg: rgba(230,126,34,0.08);
+        --info: #2980b9;
+        --info-bg: rgba(41,128,185,0.08);
+        --purple: #6c4fa1;
+        --purple-bg: rgba(108,79,161,0.08);
+        --whatsapp: #25d366;
+        --whatsapp-bg: rgba(37,211,102,0.1);
+        --bg: #f0f4f8;
+        --surface: #ffffff;
+        --surface-alt: #f7f9fc;
+        --border: #dde3ef;
+        --text: #1a2e5a;
+        --text-muted: #5a6a85;
+        --text-light: #8a96ab;
+        --shadow-sm: 0 1px 3px rgba(26,46,90,0.08);
+        --shadow: 0 4px 14px rgba(26,46,90,0.12);
+        --shadow-md: 0 8px 24px rgba(26,46,90,0.15);
+        --shadow-lg: 0 16px 48px rgba(26,46,90,0.18);
+        --radius-sm: 6px;
+        --radius: 10px;
+        --radius-lg: 16px;
+        --sidebar-w: 320px;
+        --transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: 'Inter', sans-serif; background: var(--bg); color: var(--text); line-height: 1.6; min-height: 100vh; }
+    a { color: inherit; }
+    button { font-family: inherit; cursor: pointer; }
+
+    /* ── TOPBAR / HEADER ── */
+    .topbar {
+        background: var(--primary-dark); color: rgba(255,255,255,0.75);
+        font-size: 0.78rem; letter-spacing: 0.3px; padding: 0.45rem 1.6rem;
+        display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap;
+    }
+    .topbar i { color: var(--gold); margin-right: 4px; }
+    .header-container {
+        background: var(--primary); box-shadow: var(--shadow); padding: 0.9rem 1.6rem;
+        display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px;
+        border-bottom: 3px solid var(--gold);
+    }
+    .logo-container { display: flex; align-items: center; gap: 14px; }
+    .logo {
+        height: 50px; width: 50px; object-fit: contain; border-radius: 50%;
+        background: white; padding: 4px; box-shadow: 0 0 0 3px var(--gold);
+        display: flex; align-items: center; justify-content: center; overflow: hidden;
+    }
+    .logo img { width: 100%; height: 100%; object-fit: cover; }
+    .council-name { font-family: 'Playfair Display', serif; font-size: 1.15rem; font-weight: 700; color: #fff; line-height: 1.3; }
+    .council-name span { color: var(--gold-light); display: block; font-size: 0.78rem; font-family: 'Inter', sans-serif; font-weight: 400; letter-spacing: 0.5px; text-transform: uppercase; }
+    .header-right { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .home-button {
+        padding: 0.5rem 1rem; background: var(--gold); border-radius: var(--radius-sm);
+        font-weight: 600; font-size: 0.8rem; text-decoration: none; color: var(--primary-dark);
+        display: flex; align-items: center; gap: 0.4rem; transition: var(--transition); border: none;
+    }
+    .home-button:hover { background: var(--gold-light); transform: translateY(-1px); }
+    .tool-btn {
+        padding: 0.5rem 0.85rem; background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.16);
+        border-radius: var(--radius-sm); font-weight: 600; font-size: 0.8rem; color: #fff;
+        display: flex; align-items: center; gap: 0.4rem; transition: var(--transition);
+    }
+    .tool-btn:hover { background: rgba(255,255,255,0.16); }
+
+    /* ── LAYOUT ── */
+    .shell { display: flex; align-items: flex-start; gap: 22px; max-width: 1600px; margin: 0 auto; padding: 22px 22px 60px; }
+
+    /* ── SIDEBAR: ADD FILE FORM ── */
+    .form-sidebar {
+        width: var(--sidebar-w); flex-shrink: 0; background: var(--surface); border: 1px solid var(--border);
+        border-radius: var(--radius-lg); box-shadow: var(--shadow-sm); padding: 1.3rem 1.4rem;
+        transition: var(--transition); overflow: hidden;
+    }
+    .shell.sidebar-collapsed .form-sidebar { width: 0; padding: 1.3rem 0; border: none; opacity: 0; pointer-events: none; }
+    .form-sidebar-title { font-family: 'Playfair Display', serif; font-size: 1.05rem; color: var(--primary); font-weight: 700; display: flex; align-items: center; gap: 8px; margin-bottom: 1.1rem; white-space: nowrap; }
+    .form-sidebar-title i { color: var(--gold); }
+    .form-field { margin-bottom: 1rem; }
+    .form-field label { display: block; font-size: 0.78rem; font-weight: 700; color: var(--text); margin-bottom: 6px; }
+    .form-field input[type="text"], .form-field input[type="tel"], .form-field select {
+        width: 100%; padding: 0.62rem 0.8rem; border-radius: var(--radius-sm); border: 1.5px solid var(--border);
+        font-family: inherit; font-size: 0.86rem; color: var(--text); background: var(--surface-alt); transition: var(--transition);
+    }
+    .form-field input:focus, .form-field select:focus { outline: none; border-color: var(--primary); background: #fff; box-shadow: 0 0 0 3px rgba(26,46,90,0.10); }
+    .form-field .hint { font-size: 0.7rem; color: var(--text-light); margin-top: 4px; }
+    .form-field .hint.warn { color: var(--warning); font-weight: 600; }
+
+    /* Searchable "File" picker — a dropdown (u-file-trigger) that, when
+       opened, shows a search box first and the (filtered) file list below
+       it. The real <select id="u-file"> stays in the DOM (hidden) as the
+       source of truth every existing change/value/disabled reference in
+       app.js already relies on; this is just a picker UI in front of it,
+       needed because a native <select> with 1800+ options has no search. */
+    .combo { position: relative; }
+    .combo-trigger {
+        width: 100%; padding: 0.62rem 0.8rem; border-radius: var(--radius-sm); border: 1.5px solid var(--border);
+        font-family: inherit; font-size: 0.86rem; color: var(--text); background: var(--surface-alt); transition: var(--transition);
+        display: flex; align-items: center; justify-content: space-between; gap: 8px; cursor: pointer; text-align: left;
+    }
+    .combo-trigger:focus, .combo-trigger.open { outline: none; border-color: var(--primary); background: #fff; box-shadow: 0 0 0 3px rgba(26,46,90,0.10); }
+    .combo-trigger span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .combo-trigger i { color: var(--text-light); font-size: 0.75rem; flex-shrink: 0; transition: transform 0.15s; }
+    .combo-trigger.open i { transform: rotate(180deg); }
+    .combo-trigger:disabled { opacity: 0.6; cursor: not-allowed; }
+    /* position:fixed (not absolute) with its coordinates computed in app.js
+       from the trigger's own bounding rect — .form-sidebar has
+       overflow:hidden (needed so it clips cleanly during its collapse-width
+       animation), which would otherwise silently cut this panel off partway
+       down. */
+    .combo-dropdown {
+        display: none; flex-direction: column; position: fixed;
+        max-height: 320px; background: var(--surface); border: 1.5px solid var(--border);
+        border-radius: var(--radius-sm); box-shadow: var(--shadow-md); z-index: 30; overflow: hidden;
+    }
+    .combo-dropdown.open { display: flex; }
+    .combo-search-wrap { flex-shrink: 0; padding: 8px; border-bottom: 1px solid var(--border); }
+    .combo-search-wrap input {
+        width: 100%; padding: 0.5rem 0.7rem; border-radius: var(--radius-sm); border: 1.5px solid var(--border);
+        font-family: inherit; font-size: 0.84rem; color: var(--text); background: var(--surface-alt);
+    }
+    .combo-search-wrap input:focus { outline: none; border-color: var(--primary); background: #fff; }
+    .combo-options { overflow-y: auto; }
+    .combo-option { padding: 0.55rem 0.8rem; font-size: 0.84rem; color: var(--text); cursor: pointer; }
+    .combo-option:hover, .combo-option.active { background: var(--surface-alt); }
+    .combo-option small { display: block; color: var(--text-light); font-size: 0.72rem; margin-top: 1px; }
+    .combo-empty { padding: 0.7rem 0.8rem; font-size: 0.82rem; color: var(--text-light); text-align: center; }
+    .form-actions { display: flex; gap: 8px; margin-top: 1.3rem; }
+    .btn { padding: 0.7rem 1rem; border-radius: var(--radius-sm); font-weight: 700; font-size: 0.85rem; border: none; display: flex; align-items: center; justify-content: center; gap: 7px; transition: var(--transition); }
+    .btn.primary { background: var(--primary); color: #fff; flex: 1; }
+    .btn.primary:hover { background: var(--primary-light); }
+    .btn.ghost { background: var(--surface-alt); color: var(--text-muted); border: 1.5px solid var(--border); }
+    .btn.ghost:hover { color: var(--danger); border-color: var(--danger); }
+    .edit-banner {
+        display: none; align-items: center; gap: 8px; background: var(--gold-pale); color: #8a6d10;
+        border: 1px solid rgba(201,162,39,0.35); border-radius: var(--radius-sm); padding: 0.55rem 0.8rem;
+        font-size: 0.78rem; font-weight: 600; margin-bottom: 1rem;
+    }
+    .edit-banner.visible { display: flex; }
+
+    /* ── MAIN AREA ── */
+    .main-area { flex: 1; min-width: 0; }
+
+    /* KPI row */
+    .kpi-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-bottom: 20px; }
+    .kpi-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 1.1rem 1.2rem; box-shadow: var(--shadow-sm); display: flex; align-items: center; gap: 14px; transition: var(--transition); }
+    .kpi-card:hover { box-shadow: var(--shadow-md); transform: translateY(-2px); }
+    .kpi-icon { width: 46px; height: 46px; border-radius: 13px; display: flex; align-items: center; justify-content: center; font-size: 1.1rem; flex-shrink: 0; }
+    .kpi-card.c1 .kpi-icon { background: rgba(26,46,90,0.08); color: var(--primary); }
+    .kpi-card.c2 .kpi-icon { background: var(--info-bg); color: var(--info); }
+    .kpi-card.c3 .kpi-icon { background: var(--success-bg); color: var(--success); }
+    .kpi-card.c4 .kpi-icon { background: var(--danger-bg); color: var(--danger); }
+    .kpi-value { font-size: 1.55rem; font-weight: 800; color: var(--primary); font-family: 'Playfair Display', serif; line-height: 1.1; }
+    .kpi-label { font-size: 0.72rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.4px; font-weight: 600; margin-top: 2px; }
+
+    /* Chart panels */
+    .panel-row { display: grid; grid-template-columns: 1.3fr 1fr; gap: 18px; margin-bottom: 20px; }
+    .panel { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); box-shadow: var(--shadow-sm); padding: 1.2rem 1.3rem; }
+    .panel-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 0.9rem; }
+    .panel-title { font-size: 0.88rem; font-weight: 700; color: var(--primary); display: flex; align-items: center; gap: 8px; }
+    .panel-title i { color: var(--gold); }
+    .panel-meta { font-size: 0.72rem; color: var(--text-light); }
+    .chart-wrap { position: relative; height: 240px; }
+    .chart-wrap.status-chart { height: 380px; }
+
+    /* Records toolbar */
+    .records-toolbar {
+        display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px;
+        background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg);
+        box-shadow: var(--shadow-sm); padding: 1rem 1.3rem; margin-bottom: 18px;
+    }
+    .records-title { font-family: 'Playfair Display', serif; font-size: 1.05rem; font-weight: 700; color: var(--primary); display: flex; align-items: center; gap: 8px; }
+    .records-title i { color: var(--gold); }
+    .records-meta { font-size: 0.76rem; color: var(--text-light); font-weight: 500; margin-left: 4px; }
+    .toolbar-btns { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .toolbar-select {
+        padding: 0.5rem 0.7rem; border-radius: 999px; font-size: 0.78rem; font-weight: 700;
+        border: 1.5px solid var(--border); background: var(--surface-alt); color: var(--text-muted);
+    }
+    .search-wrap { position: relative; }
+    .search-wrap i { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: var(--text-light); font-size: 0.8rem; }
+    .search-wrap input { padding: 0.5rem 0.8rem 0.5rem 2.1rem; border-radius: 999px; border: 1.5px solid var(--border); background: var(--surface-alt); font-size: 0.8rem; font-family: inherit; color: var(--text); min-width: 180px; }
+    .search-wrap input:focus { outline: none; border-color: var(--primary); background: #fff; }
+    .pill-btn {
+        padding: 0.5rem 0.85rem; border-radius: 999px; font-size: 0.78rem; font-weight: 700;
+        border: 1.5px solid var(--border); background: var(--surface-alt); color: var(--text-muted);
+        display: flex; align-items: center; gap: 6px; transition: var(--transition);
+    }
+    .pill-btn:hover { border-color: var(--primary); color: var(--primary); }
+
+    /* Table */
+    .table-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); box-shadow: var(--shadow-sm); overflow: hidden; }
+    .table-scroll { overflow-x: auto; }
+    table.files-table { border-collapse: collapse; min-width: 800px; }
+    .files-table th {
+        text-align: left; font-size: 0.68rem; text-transform: uppercase; letter-spacing: 0.3px; color: var(--text-light);
+        font-weight: 700; padding: 0.65rem 0.6rem; background: var(--surface-alt); border-bottom: 1px solid var(--border); white-space: nowrap;
+    }
+    /* A table's used width fills its container even with no CSS width set
+       (width:auto behaves like 100% here, per the table sizing algorithm in
+       the CSS spec) — so with 6 columns of very different natural content
+       widths (a 3-letter Type badge vs. a long Status label), the browser's
+       automatic layout hands most of that leftover width to File Number and
+       Status disproportionately, starving Actions down to the point it got
+       clipped off the right edge. Explicit per-column widths stop that —
+       each column gets a fair, predictable share instead of whichever ones
+       happen to have the widest content hogging it. */
+    .files-table th:nth-child(1) { width: 15%; }
+    .files-table th:nth-child(2) { width: 7%; }
+    .files-table th:nth-child(3) { width: 11%; }
+    .files-table th:nth-child(4) { width: 30%; }
+    .files-table th:nth-child(5) { width: 15%; }
+    .files-table th:nth-child(6) { width: 22%; }
+    .files-table td { padding: 0.65rem 0.6rem; border-bottom: 1px solid var(--border); font-size: 0.82rem; vertical-align: middle; }
+    .files-table tbody tr:hover { background: var(--surface-alt); }
+    .files-table tbody tr:last-child td { border-bottom: none; }
+    .file-number-cell { font-family: 'Inter', monospace; font-weight: 700; color: var(--primary); white-space: nowrap; }
+    .wa-cell { white-space: nowrap; color: var(--text-muted); }
+    .updated-cell { white-space: nowrap; color: var(--text-light); font-size: 0.76rem; }
+    .empty-state { text-align: center; color: var(--text-light); padding: 2.4rem 1rem; font-size: 0.9rem; }
+    .action-cell { display: flex; gap: 4px; }
+
+    .badge { display: inline-flex; align-items: center; gap: 4px; padding: 3px 9px; border-radius: 20px; font-size: 0.66rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.2px; white-space: nowrap; }
+    /* Status is free-text carried over from the legacy imported data, not
+       the fixed STATUSES dropdown list — some values run 40+ characters
+       ("Preparing Commissioner's Approval" etc). Uncapped nowrap text forces
+       the whole column (and the table's overall width) to grow to fit it,
+       which is what kept shoving the Actions column off the right edge no
+       matter how the other columns were sized — so the column stays capped,
+       but rather than ellipsis-truncating (hiding text behind a hover
+       tooltip), long values wrap onto a second line and the row just grows
+       to fit, so the full status is always visible without hovering.
+       (title="" from app.js is harmless leftover — doesn't hurt to keep.) */
+    .status-badge { display: inline-block; max-width: 240px; white-space: normal; word-break: break-word; line-height: 1.35; text-align: left; }
+    .badge.st-info { background: var(--info-bg); color: var(--info); }
+    .badge.st-purple { background: var(--purple-bg); color: var(--purple); }
+    .badge.st-primary { background: rgba(26,46,90,0.08); color: var(--primary); }
+    .badge.st-gold { background: var(--gold-pale); color: #8a6d10; }
+    .badge.st-warning { background: var(--warning-bg); color: var(--warning); }
+    .badge.st-success { background: var(--success-bg); color: var(--success); }
+    .badge.st-danger { background: var(--danger-bg); color: var(--danger); }
+    .badge.type-badge { background: rgba(26,46,90,0.08); color: var(--primary); font-family: 'Inter', monospace; }
+
+    .icon-btn { width: 28px; height: 28px; border-radius: 7px; border: 1px solid var(--border); background: var(--surface-alt); color: var(--text-muted); display: flex; align-items: center; justify-content: center; transition: var(--transition); font-size: 0.76rem; }
+    .icon-btn:hover { transform: translateY(-1px); box-shadow: var(--shadow-sm); }
+    .icon-btn.wa { color: var(--whatsapp); border-color: rgba(37,211,102,0.3); }
+    .icon-btn.wa:hover { background: var(--whatsapp-bg); }
+    .icon-btn.hist:hover { color: var(--purple); border-color: rgba(108,79,161,0.3); background: var(--purple-bg); }
+    .icon-btn.edit:hover { color: var(--info); border-color: rgba(41,128,185,0.3); background: var(--info-bg); }
+    .icon-btn.del:hover { color: var(--danger); border-color: rgba(192,57,43,0.3); background: var(--danger-bg); }
+
+    /* ── MODALS ── */
+    .modal-overlay { position: fixed; inset: 0; background: rgba(15,31,64,0.55); display: none; align-items: center; justify-content: center; z-index: 3000; padding: 20px; }
+    .modal-overlay.active { display: flex; }
+    .modal-box { background: var(--surface); border-radius: var(--radius-lg); width: 100%; max-width: 400px; box-shadow: var(--shadow-lg); padding: 1.6rem; text-align: center; }
+    .modal-box.wide { max-width: 480px; text-align: left; }
+    .modal-box i.warn-icon { font-size: 2rem; color: var(--warning); margin-bottom: 10px; }
+    .modal-box h3 { font-family: 'Playfair Display', serif; color: var(--primary); margin-bottom: 6px; }
+    .modal-box p { color: var(--text-muted); font-size: 0.87rem; margin-bottom: 1.2rem; }
+    .modal-actions { display: flex; gap: 10px; }
+    .btn-modal { flex: 1; padding: 0.72rem; border-radius: var(--radius-sm); font-weight: 700; font-size: 0.85rem; border: none; }
+    .btn-modal.danger { background: var(--danger); color: #fff; }
+    .btn-modal.danger:hover { background: #a53024; }
+    .btn-modal.ghost { background: var(--surface-alt); color: var(--text); border: 1.5px solid var(--border); }
+
+    .modal-close { position: absolute; top: 14px; right: 14px; width: 32px; height: 32px; border-radius: 50%; border: none; background: var(--surface-alt); color: var(--text-muted); display: flex; align-items: center; justify-content: center; }
+    .modal-box.wide { position: relative; }
+    .modal-title-row { font-family: 'Playfair Display', serif; font-size: 1.1rem; color: var(--primary); font-weight: 700; margin-bottom: 4px; }
+    .modal-sub-row { font-size: 0.8rem; color: var(--text-muted); margin-bottom: 1.1rem; }
+    .timeline { list-style: none; display: flex; flex-direction: column; gap: 0; max-height: 320px; overflow-y: auto; }
+    .timeline li { position: relative; padding: 0 0 1rem 22px; border-left: 2px solid var(--border); }
+    .timeline li:last-child { border-left-color: transparent; padding-bottom: 0; }
+    .timeline li::before { content: ''; position: absolute; left: -6px; top: 2px; width: 10px; height: 10px; border-radius: 50%; background: var(--primary); border: 2px solid #fff; box-shadow: 0 0 0 1px var(--border); }
+    .timeline .t-status { font-weight: 700; color: var(--text); font-size: 0.86rem; }
+    .timeline .t-time { font-size: 0.74rem; color: var(--text-light); margin-top: 2px; }
+
+    .toast-container { position: fixed; top: 20px; right: 20px; z-index: 4000; display: flex; flex-direction: column; gap: 8px; }
+    .toast { padding: 0.8rem 1.2rem; border-radius: var(--radius-sm); font-size: 0.84rem; font-weight: 600; display: flex; align-items: center; gap: 8px; box-shadow: var(--shadow-md); animation: toastIn 0.3s ease-out; max-width: 360px; }
+    .toast.success { background: #d4edda; color: #155724; border: 1px solid #c3e6cb; }
+    .toast.info { background: #d1ecf1; color: #0c5460; border: 1px solid #bee5eb; }
+    @keyframes toastIn { from { opacity: 0; transform: translateX(40px); } to { opacity: 1; transform: translateX(0); } }
+    @keyframes toastOut { from { opacity: 1; transform: translateX(0); } to { opacity: 0; transform: translateX(40px); } }
+
+    /* ── RESPONSIVE ── */
+    @media (max-width: 1180px) {
+        .kpi-row { grid-template-columns: repeat(2, 1fr); }
+        .panel-row { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 980px) {
+        .shell { flex-direction: column; }
+        .form-sidebar { width: 100%; }
+        .shell.sidebar-collapsed .form-sidebar { width: 100%; height: 0; padding: 0; }
+    }
+    @media (max-width: 560px) {
+        .kpi-row { grid-template-columns: 1fr; }
+    }
+</style>
+</head>
+<body>
+<div id="bmc-portal-bar" style="background:#0f1f40;color:#fff;padding:9px 18px;font-family:Inter,Arial,sans-serif;font-size:0.82rem;display:flex;align-items:center;justify-content:space-between;gap:12px;position:relative;z-index:500;">
+  <a href="../../dashboard.html" style="color:#e8bf45;text-decoration:none;font-weight:600;display:flex;align-items:center;gap:6px;">&larr; Back to Staff Dashboard</a>
+  <span id="bmc-portal-user" style="opacity:0.85;"></span>
+</div>
+<script>document.addEventListener("DOMContentLoaded",function(){try{var s=JSON.parse(sessionStorage.getItem("bmc_staff_session")||"null");var el=document.getElementById("bmc-portal-user");if(s&&el)el.textContent=s.username+" · "+s.role+" · Batticaloa MC Staff Portal";}catch(e){}});</script>
+
+<div class="toast-container" id="toastContainer"></div>
+
+<div class="topbar">
+    <span><i class="fas fa-map-marker-alt"></i> Batticaloa Municipal Council &mdash; Staff Portal</span>
+    <span><i class="fas fa-clock"></i> <span id="datetime">--</span></span>
+</div>
+
+<div class="header-container">
+    <div class="logo-container">
+        <div class="logo"><img src="https://batticaloa.mc.gov.lk/wp-content/uploads/2025/01/cropped-logo-1-150x150.png" alt="MC Logo" onerror="this.parentElement.textContent='BMC'"></div>
+        <div class="council-name">
+            File Movement Tracker
+            <span>Application File Status &amp; WhatsApp Updates</span>
+        </div>
+    </div>
+    <div class="header-right">
+        <button class="tool-btn" id="btnToggleSidebar" title="Toggle Sidebar"><i class="fas fa-bars"></i></button>
+        <a href="../../dashboard.html" class="home-button"><i class="fas fa-home"></i> Home</a>
+    </div>
+</div>
+
+<div class="shell" id="shell">
+
+    <!-- Sidebar: status updates (daily use) + add-new-file (occasional use) -->
+    <aside class="form-sidebar" id="formSidebar">
+
+        <!-- Update File Status — the everyday action: pick an existing file, move it to its next status -->
+        <div class="form-sidebar-title"><i class="fas fa-arrow-right-arrow-left"></i> Update File Status</div>
+        <p class="hint" style="margin:-4px 0 12px;">Pick a file and its new status &mdash; no need to re-enter the file number.</p>
+
+        <form id="updateForm">
+            <div class="form-field">
+                <label for="u-file-trigger">File *</label>
+                <div class="combo">
+                    <button type="button" class="combo-trigger" id="u-file-trigger">
+                        <span id="u-file-trigger-label">Select a file&hellip;</span>
+                        <i class="fas fa-chevron-down"></i>
+                    </button>
+                    <select id="u-file" required style="display:none;"></select>
+                    <div class="combo-dropdown" id="u-file-dropdown">
+                        <div class="combo-search-wrap">
+                            <input type="text" id="u-file-search" placeholder="Search file number or status…" autocomplete="off">
+                        </div>
+                        <div class="combo-options" id="u-file-options"></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="form-field">
+                <label for="u-status">New Status *</label>
+                <select id="u-status" required></select>
+            </div>
+
+            <div class="form-actions">
+                <button type="button" class="btn primary" id="btnUpdateNotify"><i class="fab fa-whatsapp"></i> Update &amp; Notify</button>
+            </div>
+            <div class="form-actions" style="margin-top:8px;">
+                <button type="submit" class="btn ghost" id="btnUpdateOnly" style="flex:1;"><i class="fas fa-check"></i> Update Only</button>
+            </div>
+        </form>
+
+        <!-- Add New File Record — collapsed by default; only needed when a file doesn't exist yet -->
+        <details id="addFileDetails" style="margin-top:1.4rem; border-top:1px solid var(--border); padding-top:1.2rem;">
+            <summary class="form-sidebar-title" style="cursor:pointer; display:list-item;"><i class="fas fa-folder-plus"></i> Add New File Record</summary>
+
+            <div class="edit-banner" id="editBanner"><i class="fas fa-pen"></i> <span>Editing an existing file</span></div>
+
+            <form id="fileForm" style="margin-top:1rem;">
+                <input type="hidden" id="fileId">
+
+                <div class="form-field">
+                    <label for="f-filetype">File Type *</label>
+                    <select id="f-filetype" required>
+                        <option value="ATD">ATD</option>
+                        <option value="BA">BA</option>
+                        <option value="SD">SD</option>
+                        <option value="PM">PM</option>
+                        <option value="TL">TL</option>
+                        <option value="EPL">EPL</option>
+                    </select>
+                </div>
+
+                <div class="form-field">
+                    <label for="f-filenumber">File Number *</label>
+                    <input type="text" id="f-filenumber" placeholder="e.g., BA/045/2026" required>
+                    <div class="hint" id="fileNumberHint">Format: TYPE/Number/Year</div>
+                </div>
+
+                <div class="form-field">
+                    <label for="f-whatsapp">WhatsApp Number *</label>
+                    <input type="tel" id="f-whatsapp" placeholder="e.g., +94771234567" required>
+                </div>
+
+                <div class="form-field">
+                    <label for="f-status">Status *</label>
+                    <select id="f-status" required></select>
+                </div>
+
+                <div class="form-actions">
+                    <button type="submit" class="btn primary" id="btnSubmit"><i class="fas fa-check"></i> Add File Record</button>
+                    <button type="reset" class="btn ghost" id="btnClear"><i class="fas fa-rotate-left"></i> Clear</button>
+                </div>
+            </form>
+        </details>
+    </aside>
+
+    <!-- Main area -->
+    <main class="main-area">
+
+        <!-- Dashboard: KPIs + graphs -->
+        <div class="kpi-row">
+            <div class="kpi-card c1">
+                <div class="kpi-icon"><i class="fas fa-folder-open"></i></div>
+                <div><div class="kpi-value" id="kpiTotal">0</div><div class="kpi-label">Total Files</div></div>
+            </div>
+            <div class="kpi-card c2">
+                <div class="kpi-icon"><i class="fas fa-spinner"></i></div>
+                <div><div class="kpi-value" id="kpiProgress">0</div><div class="kpi-label">In Progress</div></div>
+            </div>
+            <div class="kpi-card c3">
+                <div class="kpi-icon"><i class="fas fa-circle-check"></i></div>
+                <div><div class="kpi-value" id="kpiCompleted">0</div><div class="kpi-label">Completed</div></div>
+            </div>
+            <div class="kpi-card c4">
+                <div class="kpi-icon"><i class="fas fa-circle-xmark"></i></div>
+                <div><div class="kpi-value" id="kpiRejected">0</div><div class="kpi-label">Rejected / Cancelled / On Hold</div></div>
+            </div>
+        </div>
+
+        <div class="panel-row">
+            <div class="panel">
+                <div class="panel-header">
+                    <div class="panel-title"><i class="fas fa-chart-bar"></i> Files by Status</div>
+                    <div class="panel-meta">Only statuses with files shown</div>
+                </div>
+                <div class="chart-wrap status-chart"><canvas id="statusChart"></canvas></div>
+            </div>
+            <div class="panel">
+                <div class="panel-header"><div class="panel-title"><i class="fas fa-chart-pie"></i> Files by Type</div></div>
+                <div class="chart-wrap"><canvas id="typeChart"></canvas></div>
+                <div class="panel-header" style="margin-top:1.2rem;"><div class="panel-title"><i class="fas fa-chart-line"></i> Added — Last 6 Months</div></div>
+                <div class="chart-wrap" style="height:150px;"><canvas id="trendChart"></canvas></div>
+            </div>
+        </div>
+
+        <!-- Records toolbar -->
+        <div class="records-toolbar">
+            <div>
+                <span class="records-title"><i class="fas fa-list"></i> File Records</span>
+                <span class="records-meta" id="recordsMeta"></span>
+            </div>
+            <div class="toolbar-btns">
+                <div class="search-wrap"><i class="fas fa-search"></i><input type="text" id="searchInput" placeholder="Search file # or WhatsApp #"></div>
+                <select class="toolbar-select" id="typeFilter"><option value="all">All Types</option></select>
+                <select class="toolbar-select" id="statusFilter"><option value="all">All Statuses</option></select>
+                <button class="pill-btn" id="btnResetFilters"><i class="fas fa-rotate-left"></i> Reset</button>
+            </div>
+        </div>
+
+        <!-- Table -->
+        <div class="table-card">
+            <div class="table-scroll">
+                <table class="files-table">
+                    <thead>
+                        <tr>
+                            <th>File Number</th>
+                            <th>Type</th>
+                            <th>WhatsApp</th>
+                            <th>Status</th>
+                            <th>Last Updated</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tableBody"></tbody>
+                </table>
+            </div>
+        </div>
+    </main>
+</div>
+
+<!-- History modal -->
+<div class="modal-overlay" id="modalHistory">
+    <div class="modal-box wide">
+        <button class="modal-close" id="histClose">&times;</button>
+        <div class="modal-title-row"><i class="fas fa-route"></i> File Movement History</div>
+        <div class="modal-sub-row" id="histFileLabel">&mdash;</div>
+        <ul class="timeline" id="histTimeline"></ul>
+    </div>
+</div>
+
+<!-- Delete confirm modal -->
+<div class="modal-overlay" id="modalDelete">
+    <div class="modal-box">
+        <i class="fas fa-triangle-exclamation warn-icon"></i>
+        <h3>Confirm Deletion</h3>
+        <p>This file record and its movement history will be permanently removed.</p>
+        <div class="modal-actions">
+            <button class="btn-modal ghost" id="delCancel">Cancel</button>
+            <button class="btn-modal danger" id="delConfirm">Yes, Delete</button>
+        </div>
+    </div>
+</div>
+
+<script src="../../assets/session.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

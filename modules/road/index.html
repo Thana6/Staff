@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<script>(function(){try{var s=JSON.parse(sessionStorage.getItem("bmc_staff_session")||"null");if(!s||!s.username){window.location.href="../../index.html";}}catch(e){window.location.href="../../index.html";}})();</script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Road &amp; Drainage Dashboard - Batticaloa Municipal Council</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+    :root {
+        --primary: #1a2e5a;
+        --primary-dark: #0f1f40;
+        --primary-light: #243d7a;
+        --gold: #c9a227;
+        --gold-light: #e8bf45;
+        --gold-pale: #fef9ec;
+        --success: #2e7d4f;
+        --success-bg: rgba(46,125,79,0.08);
+        --danger: #c0392b;
+        --danger-bg: rgba(192,57,43,0.08);
+        --warning: #e67e22;
+        --warning-bg: rgba(230,126,34,0.08);
+        --info: #2980b9;
+        --info-bg: rgba(41,128,185,0.08);
+        --purple: #6c4fa1;
+        --purple-bg: rgba(108,79,161,0.08);
+        --bg: #f0f4f8;
+        --surface: #ffffff;
+        --surface-alt: #f7f9fc;
+        --border: #dde3ef;
+        --text: #1a2e5a;
+        --text-muted: #5a6a85;
+        --text-light: #8a96ab;
+        --shadow-sm: 0 1px 3px rgba(26,46,90,0.08);
+        --shadow: 0 4px 14px rgba(26,46,90,0.12);
+        --shadow-md: 0 8px 24px rgba(26,46,90,0.15);
+        --shadow-lg: 0 16px 48px rgba(26,46,90,0.18);
+        --radius-sm: 6px;
+        --radius: 10px;
+        --radius-lg: 16px;
+        --sidebar-w: 320px;
+        --transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: 'Inter', sans-serif; background: var(--bg); color: var(--text); line-height: 1.6; min-height: 100vh; }
+    a { color: inherit; }
+    button { font-family: inherit; cursor: pointer; }
+
+    .topbar { background: var(--primary-dark); color: rgba(255,255,255,0.75); font-size: 0.78rem; letter-spacing: 0.3px; padding: 0.45rem 1.6rem; display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap; }
+    .topbar i { color: var(--gold); margin-right: 4px; }
+    .header-container { background: var(--primary); box-shadow: var(--shadow); padding: 0.9rem 1.6rem; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; border-bottom: 3px solid var(--gold); }
+    .logo-container { display: flex; align-items: center; gap: 14px; }
+    .logo { height: 50px; width: 50px; object-fit: contain; border-radius: 50%; background: white; padding: 4px; box-shadow: 0 0 0 3px var(--gold); display: flex; align-items: center; justify-content: center; overflow: hidden; }
+    .logo img { width: 100%; height: 100%; object-fit: cover; }
+    .council-name { font-family: 'Playfair Display', serif; font-size: 1.15rem; font-weight: 700; color: #fff; line-height: 1.3; }
+    .council-name span { color: var(--gold-light); display: block; font-size: 0.78rem; font-family: 'Inter', sans-serif; font-weight: 400; letter-spacing: 0.5px; text-transform: uppercase; }
+    .header-right { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .home-button { padding: 0.5rem 1rem; background: var(--gold); border-radius: var(--radius-sm); font-weight: 600; font-size: 0.8rem; text-decoration: none; color: var(--primary-dark); display: flex; align-items: center; gap: 0.4rem; transition: var(--transition); border: none; }
+    .home-button:hover { background: var(--gold-light); transform: translateY(-1px); }
+    .tool-btn { padding: 0.5rem 0.85rem; background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.16); border-radius: var(--radius-sm); font-weight: 600; font-size: 0.8rem; color: #fff; display: flex; align-items: center; gap: 0.4rem; transition: var(--transition); }
+    .tool-btn:hover { background: rgba(255,255,255,0.16); }
+
+    .shell { display: flex; align-items: flex-start; gap: 22px; max-width: 1600px; margin: 0 auto; padding: 22px 22px 60px; }
+
+    /* ── SIDEBAR ── */
+    .form-sidebar { width: var(--sidebar-w); flex-shrink: 0; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); box-shadow: var(--shadow-sm); padding: 1.3rem 1.4rem; transition: var(--transition); overflow: hidden; }
+    .shell.sidebar-collapsed .form-sidebar { width: 0; padding: 1.3rem 0; border: none; opacity: 0; pointer-events: none; }
+    .form-sidebar-title { font-family: 'Playfair Display', serif; font-size: 1.05rem; color: var(--primary); font-weight: 700; display: flex; align-items: center; gap: 8px; margin-bottom: 1.1rem; white-space: nowrap; }
+    .form-sidebar-title i { color: var(--gold); }
+    .form-field { margin-bottom: 1rem; }
+    .form-field label { display: block; font-size: 0.78rem; font-weight: 700; color: var(--text); margin-bottom: 6px; }
+    .form-field input, .form-field select {
+        width: 100%; padding: 0.62rem 0.8rem; border-radius: var(--radius-sm); border: 1.5px solid var(--border);
+        font-family: inherit; font-size: 0.86rem; color: var(--text); background: var(--surface-alt); transition: var(--transition);
+    }
+    .form-field input:focus, .form-field select:focus { outline: none; border-color: var(--primary); background: #fff; box-shadow: 0 0 0 3px rgba(26,46,90,0.10); }
+    .progress-input-row { display: flex; align-items: center; gap: 10px; }
+    .progress-input-row input[type="range"] { flex: 1; accent-color: var(--primary); }
+    .progress-input-row .progress-num { width: 52px; text-align: center; font-weight: 700; color: var(--primary); font-family: 'Playfair Display', serif; }
+    .form-actions { display: flex; gap: 8px; margin-top: 1.3rem; }
+    .btn { padding: 0.7rem 1rem; border-radius: var(--radius-sm); font-weight: 700; font-size: 0.85rem; border: none; display: flex; align-items: center; justify-content: center; gap: 7px; transition: var(--transition); }
+    .btn.primary { background: var(--primary); color: #fff; flex: 1; }
+    .btn.primary:hover { background: var(--primary-light); }
+    .btn.ghost { background: var(--surface-alt); color: var(--text-muted); border: 1.5px solid var(--border); }
+    .btn.ghost:hover { color: var(--danger); border-color: var(--danger); }
+    .edit-banner { display: none; align-items: center; gap: 8px; background: var(--gold-pale); color: #8a6d10; border: 1px solid rgba(201,162,39,0.35); border-radius: var(--radius-sm); padding: 0.55rem 0.8rem; font-size: 0.78rem; font-weight: 600; margin-bottom: 1rem; }
+    .edit-banner.visible { display: flex; }
+
+    /* ── MAIN AREA ── */
+    .main-area { flex: 1; min-width: 0; }
+
+    .kpi-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-bottom: 20px; }
+    .kpi-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 1.1rem 1.2rem; box-shadow: var(--shadow-sm); display: flex; align-items: center; gap: 14px; transition: var(--transition); }
+    .kpi-card:hover { box-shadow: var(--shadow-md); transform: translateY(-2px); }
+    .kpi-icon { width: 46px; height: 46px; border-radius: 13px; display: flex; align-items: center; justify-content: center; font-size: 1.1rem; flex-shrink: 0; }
+    .kpi-card.c1 .kpi-icon { background: rgba(26,46,90,0.08); color: var(--primary); }
+    .kpi-card.c2 .kpi-icon { background: var(--warning-bg); color: var(--warning); }
+    .kpi-card.c3 .kpi-icon { background: var(--gold-pale); color: #8a6d10; }
+    .kpi-card.c4 .kpi-icon { background: var(--danger-bg); color: var(--danger); }
+    .kpi-value { font-size: 1.4rem; font-weight: 800; color: var(--primary); font-family: 'Playfair Display', serif; line-height: 1.1; }
+    .kpi-label { font-size: 0.7rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.4px; font-weight: 600; margin-top: 2px; }
+
+    .panel-row { display: grid; grid-template-columns: 1fr 1fr 1.2fr; gap: 18px; margin-bottom: 20px; }
+    .panel { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); box-shadow: var(--shadow-sm); padding: 1.2rem 1.3rem; }
+    .panel-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 0.9rem; }
+    .panel-title { font-size: 0.86rem; font-weight: 700; color: var(--primary); display: flex; align-items: center; gap: 8px; }
+    .panel-title i { color: var(--gold); }
+    .chart-wrap { position: relative; height: 220px; }
+
+    .records-toolbar { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); box-shadow: var(--shadow-sm); padding: 1rem 1.3rem; margin-bottom: 18px; }
+    .records-title { font-family: 'Playfair Display', serif; font-size: 1.05rem; font-weight: 700; color: var(--primary); display: flex; align-items: center; gap: 8px; }
+    .records-title i { color: var(--gold); }
+    .records-meta { font-size: 0.76rem; color: var(--text-light); font-weight: 500; margin-left: 4px; }
+    .toolbar-btns { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .toolbar-select { padding: 0.5rem 0.7rem; border-radius: 999px; font-size: 0.78rem; font-weight: 700; border: 1.5px solid var(--border); background: var(--surface-alt); color: var(--text-muted); }
+    .search-wrap { position: relative; }
+    .search-wrap i { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: var(--text-light); font-size: 0.8rem; }
+    .search-wrap input { padding: 0.5rem 0.8rem 0.5rem 2.1rem; border-radius: 999px; border: 1.5px solid var(--border); background: var(--surface-alt); font-size: 0.8rem; font-family: inherit; color: var(--text); min-width: 190px; }
+    .search-wrap input:focus { outline: none; border-color: var(--primary); background: #fff; }
+    .pill-btn { padding: 0.5rem 0.85rem; border-radius: 999px; font-size: 0.78rem; font-weight: 700; border: 1.5px solid var(--border); background: var(--surface-alt); color: var(--text-muted); display: flex; align-items: center; gap: 6px; transition: var(--transition); }
+    .pill-btn:hover { border-color: var(--primary); color: var(--primary); }
+    .pill-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+
+    .table-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); box-shadow: var(--shadow-sm); overflow: hidden; }
+    .table-scroll { overflow-x: auto; }
+    table.road-table { width: 100%; border-collapse: collapse; min-width: 1080px; }
+    .road-table th { text-align: left; font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.4px; color: var(--text-light); font-weight: 700; padding: 0.75rem 1.1rem; background: var(--surface-alt); border-bottom: 1px solid var(--border); white-space: nowrap; }
+    .road-table td { padding: 0.8rem 1.1rem; border-bottom: 1px solid var(--border); font-size: 0.84rem; vertical-align: middle; }
+    .road-table tbody tr:hover { background: var(--surface-alt); }
+    .road-table tbody tr:last-child td { border-bottom: none; }
+    .loc-cell strong { display: block; color: var(--text); }
+    .loc-cell span { color: var(--text-light); font-size: 0.76rem; }
+    .amount-cell { font-family: 'Inter', monospace; font-weight: 700; color: var(--primary); white-space: nowrap; }
+    .empty-state { text-align: center; color: var(--text-light); padding: 2.4rem 1rem; font-size: 0.9rem; }
+    .action-cell { display: flex; gap: 6px; }
+
+    .progress-cell { display: flex; align-items: center; gap: 8px; min-width: 130px; }
+    .progress-track { flex: 1; height: 8px; border-radius: 5px; background: var(--border); overflow: hidden; }
+    .progress-fill { height: 100%; border-radius: 5px; }
+    .progress-pct { font-size: 0.76rem; font-weight: 700; color: var(--text-muted); width: 34px; text-align: right; }
+
+    .badge { display: inline-flex; align-items: center; gap: 5px; padding: 3px 11px; border-radius: 20px; font-size: 0.68rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.3px; white-space: nowrap; }
+    .badge.type-road { background: var(--warning-bg); color: var(--warning); }
+    .badge.type-drainage { background: var(--info-bg); color: var(--info); }
+    .badge.status-planned { background: var(--surface-alt); color: var(--text-muted); border: 1px solid var(--border); }
+    .badge.status-ongoing { background: var(--purple-bg); color: var(--purple); }
+    .badge.status-delayed { background: var(--danger-bg); color: var(--danger); }
+    .badge.status-completed { background: var(--success-bg); color: var(--success); }
+
+    .icon-btn { width: 32px; height: 32px; border-radius: 8px; border: 1px solid var(--border); background: var(--surface-alt); color: var(--text-muted); display: flex; align-items: center; justify-content: center; transition: var(--transition); font-size: 0.8rem; }
+    .icon-btn:hover { transform: translateY(-1px); box-shadow: var(--shadow-sm); }
+    .icon-btn.edit:hover { color: var(--info); border-color: rgba(41,128,185,0.3); background: var(--info-bg); }
+    .icon-btn.del:hover { color: var(--danger); border-color: rgba(192,57,43,0.3); background: var(--danger-bg); }
+
+    .modal-overlay { position: fixed; inset: 0; background: rgba(15,31,64,0.55); display: none; align-items: center; justify-content: center; z-index: 3000; padding: 20px; }
+    .modal-overlay.active { display: flex; }
+    .modal-box { background: var(--surface); border-radius: var(--radius-lg); width: 100%; max-width: 400px; box-shadow: var(--shadow-lg); padding: 1.6rem; text-align: center; }
+    .modal-box i.warn-icon { font-size: 2rem; color: var(--warning); margin-bottom: 10px; }
+    .modal-box h3 { font-family: 'Playfair Display', serif; color: var(--primary); margin-bottom: 6px; }
+    .modal-box p { color: var(--text-muted); font-size: 0.87rem; margin-bottom: 1.2rem; }
+    .modal-actions { display: flex; gap: 10px; }
+    .btn-modal { flex: 1; padding: 0.72rem; border-radius: var(--radius-sm); font-weight: 700; font-size: 0.85rem; border: none; }
+    .btn-modal.danger { background: var(--danger); color: #fff; }
+    .btn-modal.danger:hover { background: #a53024; }
+    .btn-modal.ghost { background: var(--surface-alt); color: var(--text); border: 1.5px solid var(--border); }
+
+    .toast-container { position: fixed; top: 20px; right: 20px; z-index: 4000; display: flex; flex-direction: column; gap: 8px; }
+    .toast { padding: 0.8rem 1.2rem; border-radius: var(--radius-sm); font-size: 0.84rem; font-weight: 600; display: flex; align-items: center; gap: 8px; box-shadow: var(--shadow-md); animation: toastIn 0.3s ease-out; max-width: 360px; }
+    .toast.success { background: #d4edda; color: #155724; border: 1px solid #c3e6cb; }
+    .toast.info { background: #d1ecf1; color: #0c5460; border: 1px solid #bee5eb; }
+    @keyframes toastIn { from { opacity: 0; transform: translateX(40px); } to { opacity: 1; transform: translateX(0); } }
+    @keyframes toastOut { from { opacity: 1; transform: translateX(0); } to { opacity: 0; transform: translateX(40px); } }
+
+    @media (max-width: 1180px) { .kpi-row { grid-template-columns: repeat(2, 1fr); } .panel-row { grid-template-columns: 1fr; } }
+    @media (max-width: 980px) { .shell { flex-direction: column; } .form-sidebar { width: 100%; } .shell.sidebar-collapsed .form-sidebar { width: 100%; height: 0; padding: 0; } }
+    @media (max-width: 560px) { .kpi-row { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<div id="bmc-portal-bar" style="background:#0f1f40;color:#fff;padding:9px 18px;font-family:Inter,Arial,sans-serif;font-size:0.82rem;display:flex;align-items:center;justify-content:space-between;gap:12px;position:relative;z-index:500;">
+  <a href="../../dashboard.html" style="color:#e8bf45;text-decoration:none;font-weight:600;display:flex;align-items:center;gap:6px;">&larr; Back to Staff Dashboard</a>
+  <span id="bmc-portal-user" style="opacity:0.85;"></span>
+</div>
+<script>document.addEventListener("DOMContentLoaded",function(){try{var s=JSON.parse(sessionStorage.getItem("bmc_staff_session")||"null");var el=document.getElementById("bmc-portal-user");if(s&&el)el.textContent=s.username+" · "+s.role+" · Batticaloa MC Staff Portal";}catch(e){}});</script>
+
+<div class="toast-container" id="toastContainer"></div>
+
+<div class="topbar">
+    <span><i class="fas fa-map-marker-alt"></i> Batticaloa Municipal Council &mdash; Staff Portal</span>
+    <span><i class="fas fa-clock"></i> <span id="datetime">--</span></span>
+</div>
+
+<div class="header-container">
+    <div class="logo-container">
+        <div class="logo"><img src="https://batticaloa.mc.gov.lk/wp-content/uploads/2025/01/cropped-logo-1-150x150.png" alt="MC Logo" onerror="this.parentElement.textContent='BMC'"></div>
+        <div class="council-name">
+            Road &amp; Drainage
+            <span>Infrastructure Works Dashboard</span>
+        </div>
+    </div>
+    <div class="header-right">
+        <button class="tool-btn" id="btnToggleSidebar" title="Toggle Sidebar"><i class="fas fa-bars"></i></button>
+        <a href="../../dashboard.html" class="home-button"><i class="fas fa-home"></i> Home</a>
+    </div>
+</div>
+
+<div class="shell" id="shell">
+
+    <!-- New Entry form -->
+    <aside class="form-sidebar" id="formSidebar">
+        <div class="form-sidebar-title"><i class="fas fa-road-circle-check"></i> New Entry</div>
+
+        <div class="edit-banner" id="editBanner"><i class="fas fa-pen"></i> <span>Editing an existing entry</span></div>
+
+        <form id="roadForm">
+            <input type="hidden" id="entryId">
+
+            <div class="form-field">
+                <label for="f-type">Type *</label>
+                <select id="f-type" required>
+                    <option value="Road">Road</option>
+                    <option value="Drainage">Drainage</option>
+                </select>
+            </div>
+
+            <div class="form-field">
+                <label for="f-category">Work Category *</label>
+                <select id="f-category" required>
+                    <option value="New Construction">New Construction</option>
+                    <option value="Resurfacing">Resurfacing / Rehabilitation</option>
+                    <option value="Pothole Repair">Pothole Repair</option>
+                    <option value="Desilting">Desilting / Cleaning</option>
+                    <option value="Culvert Repair">Culvert / Bridge Repair</option>
+                    <option value="Other">Other</option>
+                </select>
+            </div>
+
+            <div class="form-field">
+                <label for="f-location">Location / Road Name *</label>
+                <input type="text" id="f-location" placeholder="e.g., Trinco Road - Kallady Section" required>
+            </div>
+
+            <div class="form-field">
+                <label for="f-gn">GN Division</label>
+                <input type="text" id="f-gn" placeholder="e.g., Kallady West">
+            </div>
+
+            <div class="form-field">
+                <label for="f-length">Length (km)</label>
+                <input type="number" id="f-length" min="0" step="0.01" placeholder="e.g., 1.2">
+            </div>
+
+            <div class="form-field">
+                <label for="f-allocation">Allocation (LKR) *</label>
+                <input type="number" id="f-allocation" min="0" step="0.01" placeholder="e.g., 3500000" required>
+            </div>
+
+            <div class="form-field">
+                <label for="f-contractor">Contractor / Officer</label>
+                <input type="text" id="f-contractor" placeholder="e.g., Engineering Division / ABC Constructions">
+            </div>
+
+            <div class="form-field">
+                <label for="f-progress">Progress (%)</label>
+                <div class="progress-input-row">
+                    <input type="range" id="f-progress" min="0" max="100" step="5" value="0">
+                    <span class="progress-num" id="progressNumLabel">0%</span>
+                </div>
+            </div>
+
+            <div class="form-field">
+                <label for="f-status">Status *</label>
+                <select id="f-status" required>
+                    <option value="Planned">Planned</option>
+                    <option value="Ongoing">Ongoing</option>
+                    <option value="Delayed">Delayed</option>
+                    <option value="Completed">Completed</option>
+                </select>
+            </div>
+
+            <div class="form-actions">
+                <button type="submit" class="btn primary" id="btnSubmit"><i class="fas fa-check"></i> Add Entry</button>
+                <button type="reset" class="btn ghost" id="btnClear"><i class="fas fa-rotate-left"></i> Clear</button>
+            </div>
+        </form>
+    </aside>
+
+    <!-- Main area -->
+    <main class="main-area">
+
+        <div class="kpi-row">
+            <div class="kpi-card c1"><div class="kpi-icon"><i class="fas fa-road"></i></div><div><div class="kpi-value" id="kpiTotal">0</div><div class="kpi-label">Total Works</div></div></div>
+            <div class="kpi-card c2"><div class="kpi-icon"><i class="fas fa-ruler-horizontal"></i></div><div><div class="kpi-value" id="kpiLength">0 km</div><div class="kpi-label">Total Length</div></div></div>
+            <div class="kpi-card c3"><div class="kpi-icon"><i class="fas fa-sack-dollar"></i></div><div><div class="kpi-value" id="kpiAllocation">LKR 0</div><div class="kpi-label">Total Allocation</div></div></div>
+            <div class="kpi-card c4"><div class="kpi-icon"><i class="fas fa-triangle-exclamation"></i></div><div><div class="kpi-value" id="kpiDelayed">0</div><div class="kpi-label">Delayed Works</div></div></div>
+        </div>
+
+        <div class="panel-row">
+            <div class="panel">
+                <div class="panel-header"><div class="panel-title"><i class="fas fa-chart-pie"></i> Road vs Drainage</div></div>
+                <div class="chart-wrap"><canvas id="typeChart"></canvas></div>
+            </div>
+            <div class="panel">
+                <div class="panel-header"><div class="panel-title"><i class="fas fa-chart-simple"></i> Status Breakdown</div></div>
+                <div class="chart-wrap"><canvas id="statusChart"></canvas></div>
+            </div>
+            <div class="panel">
+                <div class="panel-header"><div class="panel-title"><i class="fas fa-chart-bar"></i> Works by Category</div></div>
+                <div class="chart-wrap"><canvas id="categoryChart"></canvas></div>
+            </div>
+        </div>
+
+        <div class="records-toolbar">
+            <div>
+                <span class="records-title"><i class="fas fa-list"></i> All Works</span>
+                <span class="records-meta" id="recordsMeta"></span>
+            </div>
+            <div class="toolbar-btns">
+                <div class="search-wrap"><i class="fas fa-search"></i><input type="text" id="searchInput" placeholder="Search location, GN division"></div>
+                <select class="toolbar-select" id="typeFilter">
+                    <option value="all">All Types</option>
+                    <option value="Road">Road</option>
+                    <option value="Drainage">Drainage</option>
+                </select>
+                <select class="toolbar-select" id="statusFilter">
+                    <option value="all">All Statuses</option>
+                    <option value="Planned">Planned</option>
+                    <option value="Ongoing">Ongoing</option>
+                    <option value="Delayed">Delayed</option>
+                    <option value="Completed">Completed</option>
+                </select>
+                <select class="toolbar-select" id="sortSelect">
+                    <option value="allocation">Sort: Allocation</option>
+                    <option value="progress">Sort: Progress</option>
+                    <option value="length">Sort: Length</option>
+                    <option value="location">Sort: Location</option>
+                    <option value="status">Sort: Status</option>
+                </select>
+                <button class="pill-btn" id="btnDesc"><i class="fas fa-arrow-down-wide-short"></i> Desc</button>
+                <button class="pill-btn" id="btnExport"><i class="fas fa-download"></i> Export CSV</button>
+                <button class="pill-btn" id="btnResetFilters"><i class="fas fa-rotate-left"></i> Reset</button>
+            </div>
+        </div>
+
+        <div class="table-card">
+            <div class="table-scroll">
+                <table class="road-table">
+                    <thead>
+                        <tr>
+                            <th>Type</th>
+                            <th>Location / Category</th>
+                            <th>Length</th>
+                            <th>Allocation (LKR)</th>
+                            <th>Progress</th>
+                            <th>Status</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tableBody"></tbody>
+                </table>
+            </div>
+        </div>
+    </main>
+</div>
+
+<!-- Delete confirm modal -->
+<div class="modal-overlay" id="modalDelete">
+    <div class="modal-box">
+        <i class="fas fa-triangle-exclamation warn-icon"></i>
+        <h3>Confirm Deletion</h3>
+        <p>This work entry will be permanently removed.</p>
+        <div class="modal-actions">
+            <button class="btn-modal ghost" id="delCancel">Cancel</button>
+            <button class="btn-modal danger" id="delConfirm">Yes, Delete</button>
+        </div>
+    </div>
+</div>
+
+<script src="../../assets/session.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

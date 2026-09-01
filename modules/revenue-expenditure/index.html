@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<script>(function(){try{var s=JSON.parse(sessionStorage.getItem("bmc_staff_session")||"null");if(!s||!s.username){window.location.href="../../index.html";}}catch(e){window.location.href="../../index.html";}})();</script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Revenue &amp; Expenditure Tracking - Batticaloa Municipal Council</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+    :root {
+        --primary: #1a2e5a; --primary-dark: #0f1f40; --primary-light: #243d7a;
+        --gold: #c9a227; --gold-light: #e8bf45; --gold-pale: #fef9ec;
+        --success: #2e7d4f; --success-bg: rgba(46,125,79,0.08);
+        --danger: #c0392b; --danger-bg: rgba(192,57,43,0.08);
+        --warning: #e67e22; --warning-bg: rgba(230,126,34,0.08);
+        --info: #2980b9; --info-bg: rgba(41,128,185,0.08);
+        --purple: #6c4fa1; --purple-bg: rgba(108,79,161,0.08);
+        --bg: #f0f4f8; --surface: #ffffff; --surface-alt: #f7f9fc;
+        --border: #dde3ef; --text: #1a2e5a; --text-muted: #5a6a85; --text-light: #8a96ab;
+        --shadow-sm: 0 1px 3px rgba(26,46,90,0.08); --shadow: 0 4px 14px rgba(26,46,90,0.12);
+        --shadow-md: 0 8px 24px rgba(26,46,90,0.15); --shadow-lg: 0 16px 48px rgba(26,46,90,0.18);
+        --radius-sm: 6px; --radius: 10px; --radius-lg: 16px; --sidebar-w: 320px;
+        --transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: 'Inter', sans-serif; background: var(--bg); color: var(--text); line-height: 1.6; min-height: 100vh; }
+    a { color: inherit; }
+    button { font-family: inherit; cursor: pointer; }
+
+    .topbar { background: var(--primary-dark); color: rgba(255,255,255,0.75); font-size: 0.78rem; letter-spacing: 0.3px; padding: 0.45rem 1.6rem; display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap; }
+    .topbar i { color: var(--gold); margin-right: 4px; }
+    .header-container { background: var(--primary); box-shadow: var(--shadow); padding: 0.9rem 1.6rem; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; border-bottom: 3px solid var(--gold); }
+    .logo-container { display: flex; align-items: center; gap: 14px; }
+    .logo { height: 50px; width: 50px; object-fit: contain; border-radius: 50%; background: white; padding: 4px; box-shadow: 0 0 0 3px var(--gold); display: flex; align-items: center; justify-content: center; overflow: hidden; }
+    .logo img { width: 100%; height: 100%; object-fit: cover; }
+    .council-name { font-family: 'Playfair Display', serif; font-size: 1.15rem; font-weight: 700; color: #fff; line-height: 1.3; }
+    .council-name span { color: var(--gold-light); display: block; font-size: 0.78rem; font-family: 'Inter', sans-serif; font-weight: 400; letter-spacing: 0.5px; text-transform: uppercase; }
+    .header-right { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .home-button { padding: 0.5rem 1rem; background: var(--gold); border-radius: var(--radius-sm); font-weight: 600; font-size: 0.8rem; text-decoration: none; color: var(--primary-dark); display: flex; align-items: center; gap: 0.4rem; transition: var(--transition); border: none; }
+    .home-button:hover { background: var(--gold-light); transform: translateY(-1px); }
+    .tool-btn { padding: 0.5rem 0.85rem; background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.16); border-radius: var(--radius-sm); font-weight: 600; font-size: 0.8rem; color: #fff; display: flex; align-items: center; gap: 0.4rem; transition: var(--transition); }
+    .tool-btn:hover { background: rgba(255,255,255,0.16); }
+
+    .shell { display: flex; align-items: flex-start; gap: 22px; max-width: 1600px; margin: 0 auto; padding: 22px 22px 60px; }
+
+    .form-sidebar { width: var(--sidebar-w); flex-shrink: 0; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); box-shadow: var(--shadow-sm); padding: 1.3rem 1.4rem; transition: var(--transition); overflow: hidden; max-height: calc(100vh - 44px); overflow-y: auto; position: sticky; top: 22px; }
+    .shell.sidebar-collapsed .form-sidebar { width: 0; padding: 1.3rem 0; border: none; opacity: 0; pointer-events: none; }
+    .form-sidebar-title { font-family: 'Playfair Display', serif; font-size: 1.02rem; color: var(--primary); font-weight: 700; display: flex; align-items: center; gap: 8px; margin-bottom: 1.1rem; white-space: nowrap; }
+    .form-sidebar-title i { color: var(--gold); }
+    .form-field { margin-bottom: 0.9rem; }
+    .form-field label { display: block; font-size: 0.76rem; font-weight: 700; color: var(--text); margin-bottom: 5px; }
+    .form-field input[type="text"], .form-field input[type="date"], .form-field input[type="number"], .form-field select, .form-field textarea {
+        width: 100%; padding: 0.58rem 0.75rem; border-radius: var(--radius-sm); border: 1.5px solid var(--border);
+        font-family: inherit; font-size: 0.84rem; color: var(--text); background: var(--surface-alt); transition: var(--transition);
+    }
+    .form-field textarea { resize: vertical; min-height: 46px; }
+    .form-field input:focus, .form-field select:focus, .form-field textarea:focus { outline: none; border-color: var(--primary); background: #fff; box-shadow: 0 0 0 3px rgba(26,46,90,0.10); }
+    .form-row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .type-toggle { display: flex; gap: 8px; margin-bottom: 0.9rem; }
+    .type-toggle label { flex: 1; text-align: center; padding: 0.6rem; border-radius: var(--radius-sm); border: 1.5px solid var(--border); background: var(--surface-alt); font-size: 0.82rem; font-weight: 700; color: var(--text-muted); cursor: pointer; transition: var(--transition); }
+    .type-toggle input { display: none; }
+    .type-toggle input:checked + span { color: inherit; }
+    .type-toggle .rev-opt.checked, .type-toggle input#type-Revenue:checked ~ label { }
+    .type-toggle label.rev.active { background: var(--success-bg); border-color: var(--success); color: var(--success); }
+    .type-toggle label.exp.active { background: var(--danger-bg); border-color: var(--danger); color: var(--danger); }
+    .form-actions { display: flex; gap: 8px; margin-top: 1.1rem; }
+    .btn { padding: 0.68rem 1rem; border-radius: var(--radius-sm); font-weight: 700; font-size: 0.84rem; border: none; display: flex; align-items: center; justify-content: center; gap: 7px; transition: var(--transition); }
+    .btn.primary { background: var(--primary); color: #fff; flex: 1; }
+    .btn.primary:hover { background: var(--primary-light); }
+    .btn.ghost { background: var(--surface-alt); color: var(--text-muted); border: 1.5px solid var(--border); }
+    .btn.ghost:hover { color: var(--danger); border-color: var(--danger); }
+
+    .setup-details { margin-top: 1.3rem; border-top: 1px solid var(--border); padding-top: 1.1rem; }
+    .setup-details summary { cursor: pointer; display: list-item; font-family: 'Playfair Display', serif; font-size: 0.96rem; color: var(--primary); font-weight: 700; }
+    .setup-details summary i { color: var(--gold); margin-right: 6px; }
+    .mini-list { list-style: none; display: flex; flex-direction: column; gap: 6px; margin-top: 0.9rem; max-height: 240px; overflow-y: auto; }
+    .mini-list li { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 0.5rem 0.6rem; border: 1px solid var(--border); border-radius: var(--radius-sm); background: var(--surface-alt); }
+    .mini-list .ml-name { font-size: 0.82rem; font-weight: 700; color: var(--text); }
+    .mini-list .ml-actions { display: flex; gap: 4px; flex-shrink: 0; }
+    .mini-list .ml-actions button { width: 26px; height: 26px; border-radius: 6px; border: 1px solid var(--border); background: #fff; color: var(--text-muted); display: flex; align-items: center; justify-content: center; font-size: 0.7rem; }
+    .mini-list .ml-actions button:hover { color: var(--primary); border-color: var(--primary); }
+    .mini-empty { font-size: 0.78rem; color: var(--text-light); padding: 0.5rem 0; }
+
+    .main-area { flex: 1; min-width: 0; }
+
+    .kpi-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-bottom: 20px; }
+    .kpi-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 1.1rem 1.2rem; box-shadow: var(--shadow-sm); display: flex; align-items: center; gap: 14px; transition: var(--transition); }
+    .kpi-card:hover { box-shadow: var(--shadow-md); transform: translateY(-2px); }
+    .kpi-icon { width: 46px; height: 46px; border-radius: 13px; display: flex; align-items: center; justify-content: center; font-size: 1.1rem; flex-shrink: 0; }
+    .kpi-card.c1 .kpi-icon { background: var(--success-bg); color: var(--success); }
+    .kpi-card.c2 .kpi-icon { background: var(--danger-bg); color: var(--danger); }
+    .kpi-card.c3 .kpi-icon { background: rgba(26,46,90,0.08); color: var(--primary); }
+    .kpi-card.c4 .kpi-icon { background: var(--info-bg); color: var(--info); }
+    .kpi-value { font-size: 1.25rem; font-weight: 800; color: var(--primary); font-family: 'Playfair Display', serif; line-height: 1.1; }
+    .kpi-label { font-size: 0.72rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.4px; font-weight: 600; margin-top: 2px; }
+
+    .panel-row { display: grid; grid-template-columns: 1.3fr 1fr; gap: 18px; margin-bottom: 20px; }
+    .panel { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); box-shadow: var(--shadow-sm); padding: 1.2rem 1.3rem; }
+    .panel-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 0.9rem; }
+    .panel-title { font-size: 0.88rem; font-weight: 700; color: var(--primary); display: flex; align-items: center; gap: 8px; }
+    .panel-title i { color: var(--gold); }
+    .chart-wrap { position: relative; height: 230px; }
+
+    .records-toolbar { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); box-shadow: var(--shadow-sm); padding: 1rem 1.3rem; margin-bottom: 18px; }
+    .records-title { font-family: 'Playfair Display', serif; font-size: 1.02rem; font-weight: 700; color: var(--primary); display: flex; align-items: center; gap: 8px; }
+    .records-title i { color: var(--gold); }
+    .records-meta { font-size: 0.76rem; color: var(--text-light); font-weight: 500; margin-left: 4px; }
+    .toolbar-btns { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .toolbar-select { padding: 0.5rem 0.7rem; border-radius: 999px; font-size: 0.78rem; font-weight: 700; border: 1.5px solid var(--border); background: var(--surface-alt); color: var(--text-muted); font-family: inherit; }
+    .search-wrap { position: relative; }
+    .search-wrap i { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: var(--text-light); font-size: 0.8rem; }
+    .search-wrap input { padding: 0.5rem 0.8rem 0.5rem 2.1rem; border-radius: 999px; border: 1.5px solid var(--border); background: var(--surface-alt); font-size: 0.8rem; font-family: inherit; color: var(--text); min-width: 170px; }
+    .search-wrap input:focus { outline: none; border-color: var(--primary); background: #fff; }
+    .pill-btn { padding: 0.5rem 0.85rem; border-radius: 999px; font-size: 0.78rem; font-weight: 700; border: 1.5px solid var(--border); background: var(--surface-alt); color: var(--text-muted); display: flex; align-items: center; gap: 6px; transition: var(--transition); }
+    .pill-btn:hover { border-color: var(--primary); color: var(--primary); }
+
+    .table-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); box-shadow: var(--shadow-sm); overflow: hidden; }
+    .table-scroll { overflow-x: auto; }
+    table.fin-table { width: 100%; border-collapse: collapse; min-width: 950px; }
+    .fin-table th { text-align: left; font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.4px; color: var(--text-light); font-weight: 700; padding: 0.75rem 1.1rem; background: var(--surface-alt); border-bottom: 1px solid var(--border); white-space: nowrap; }
+    .fin-table td { padding: 0.75rem 1.1rem; border-bottom: 1px solid var(--border); font-size: 0.84rem; vertical-align: middle; }
+    .fin-table tbody tr:hover { background: var(--surface-alt); }
+    .fin-table tbody tr:last-child td { border-bottom: none; }
+    .ref-cell { font-family: 'Inter', monospace; font-weight: 700; color: var(--primary); white-space: nowrap; }
+    .empty-state { text-align: center; color: var(--text-light); padding: 2.4rem 1rem; font-size: 0.9rem; }
+    .action-cell { display: flex; gap: 6px; }
+    .amt-rev { font-weight: 700; color: var(--success); text-align: right; }
+    .amt-exp { font-weight: 700; color: var(--danger); text-align: right; }
+
+    .badge { display: inline-flex; align-items: center; gap: 5px; padding: 3px 11px; border-radius: 20px; font-size: 0.7rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.3px; white-space: nowrap; }
+    .badge.type-Revenue { background: var(--success-bg); color: var(--success); }
+    .badge.type-Expenditure { background: var(--danger-bg); color: var(--danger); }
+
+    .icon-btn { width: 32px; height: 32px; border-radius: 8px; border: 1px solid var(--border); background: var(--surface-alt); color: var(--text-muted); display: flex; align-items: center; justify-content: center; transition: var(--transition); font-size: 0.8rem; }
+    .icon-btn:hover { transform: translateY(-1px); box-shadow: var(--shadow-sm); }
+    .icon-btn.del:hover { color: var(--danger); border-color: rgba(192,57,43,0.3); background: var(--danger-bg); }
+
+    .modal-overlay { position: fixed; inset: 0; background: rgba(15,31,64,0.55); display: none; align-items: center; justify-content: center; z-index: 3000; padding: 20px; }
+    .modal-overlay.active { display: flex; }
+    .modal-box { background: var(--surface); border-radius: var(--radius-lg); width: 100%; max-width: 400px; box-shadow: var(--shadow-lg); padding: 1.6rem; text-align: center; }
+    .warn-icon { font-size: 2rem; color: var(--warning); margin-bottom: 10px; }
+    .modal-box h3 { font-family: 'Playfair Display', serif; color: var(--primary); margin-bottom: 6px; }
+    .modal-box p { color: var(--text-muted); font-size: 0.87rem; margin-bottom: 1.2rem; }
+    .modal-actions { display: flex; gap: 10px; }
+    .btn-modal { flex: 1; padding: 0.72rem; border-radius: var(--radius-sm); font-weight: 700; font-size: 0.85rem; border: none; }
+    .btn-modal.danger { background: var(--danger); color: #fff; }
+    .btn-modal.ghost { background: var(--surface-alt); color: var(--text); border: 1.5px solid var(--border); }
+
+    .toast-container { position: fixed; top: 20px; right: 20px; z-index: 4000; display: flex; flex-direction: column; gap: 8px; }
+    .toast { padding: 0.8rem 1.2rem; border-radius: var(--radius-sm); font-size: 0.84rem; font-weight: 600; display: flex; align-items: center; gap: 8px; box-shadow: var(--shadow-md); animation: toastIn 0.3s ease-out; max-width: 360px; }
+    .toast.success { background: #d4edda; color: #155724; border: 1px solid #c3e6cb; }
+    .toast.info { background: #d1ecf1; color: #0c5460; border: 1px solid #bee5eb; }
+    @keyframes toastIn { from { opacity: 0; transform: translateX(40px); } to { opacity: 1; transform: translateX(0); } }
+    @keyframes toastOut { from { opacity: 1; transform: translateX(0); } to { opacity: 0; transform: translateX(40px); } }
+
+    @media (max-width: 1180px) { .kpi-row { grid-template-columns: repeat(2, 1fr); } .panel-row { grid-template-columns: 1fr; } }
+    @media (max-width: 980px) { .shell { flex-direction: column; } .form-sidebar { width: 100%; position: static; max-height: none; } .shell.sidebar-collapsed .form-sidebar { width: 100%; height: 0; padding: 0; } }
+    @media (max-width: 560px) { .kpi-row { grid-template-columns: 1fr; } .form-row-2 { grid-template-columns: 1fr; } }
+</style>
+</head>
+<body>
+<div id="bmc-portal-bar" style="background:#0f1f40;color:#fff;padding:9px 18px;font-family:Inter,Arial,sans-serif;font-size:0.82rem;display:flex;align-items:center;justify-content:space-between;gap:12px;position:relative;z-index:500;">
+  <a href="../../dashboard.html" style="color:#e8bf45;text-decoration:none;font-weight:600;display:flex;align-items:center;gap:6px;">&larr; Back to Staff Dashboard</a>
+  <span id="bmc-portal-user" style="opacity:0.85;"></span>
+</div>
+<script>document.addEventListener("DOMContentLoaded",function(){try{var s=JSON.parse(sessionStorage.getItem("bmc_staff_session")||"null");var el=document.getElementById("bmc-portal-user");if(s&&el)el.textContent=s.username+" · "+s.role+" · Batticaloa MC Staff Portal";}catch(e){}});</script>
+
+<div class="toast-container" id="toastContainer"></div>
+
+<div class="topbar">
+    <span><i class="fas fa-map-marker-alt"></i> Batticaloa Municipal Council &mdash; Staff Portal</span>
+    <span><i class="fas fa-clock"></i> <span id="datetime">--</span></span>
+</div>
+
+<div class="header-container">
+    <div class="logo-container">
+        <div class="logo"><img src="https://batticaloa.mc.gov.lk/wp-content/uploads/2025/01/cropped-logo-1-150x150.png" alt="MC Logo" onerror="this.parentElement.textContent='BMC'"></div>
+        <div class="council-name">
+            Revenue &amp; Expenditure
+            <span>Income &amp; Spending Tracker</span>
+        </div>
+    </div>
+    <div class="header-right">
+        <button class="tool-btn" id="btnToggleSidebar" title="Toggle Sidebar"><i class="fas fa-bars"></i></button>
+        <a href="../../dashboard.html" class="home-button"><i class="fas fa-home"></i> Home</a>
+    </div>
+</div>
+
+<div class="shell" id="shell">
+
+    <aside class="form-sidebar" id="formSidebar">
+        <div class="form-sidebar-title"><i class="fas fa-scale-balanced"></i> Record Entry</div>
+
+        <form id="entryForm">
+            <div class="type-toggle">
+                <label class="rev active" id="lblRev"><input type="radio" name="e-type" value="Revenue" id="type-Revenue" checked> <span>Revenue</span></label>
+                <label class="exp" id="lblExp"><input type="radio" name="e-type" value="Expenditure" id="type-Expenditure"> <span>Expenditure</span></label>
+            </div>
+
+            <div class="form-field"><label for="e-category">Category *</label><select id="e-category" required></select></div>
+            <div class="form-row-2">
+                <div class="form-field"><label for="e-amount">Amount (Rs.) *</label><input type="number" id="e-amount" min="0.01" step="0.01" required></div>
+                <div class="form-field"><label for="e-date">Date *</label><input type="date" id="e-date" required></div>
+            </div>
+            <div class="form-field"><label for="e-voucher">Voucher No.</label><input type="text" id="e-voucher" placeholder="Optional"></div>
+            <div class="form-field"><label for="e-desc">Description</label><textarea id="e-desc" placeholder="Brief description"></textarea></div>
+
+            <div class="form-actions">
+                <button type="submit" class="btn primary" id="btnSubmitEntry"><i class="fas fa-check"></i> Record Entry</button>
+                <button type="reset" class="btn ghost" id="btnClearEntry"><i class="fas fa-rotate-left"></i> Clear</button>
+            </div>
+        </form>
+
+        <details class="setup-details" id="catDetails">
+            <summary><i class="fas fa-tags"></i> Categories</summary>
+
+            <form id="catForm" style="margin-top:1rem;">
+                <input type="hidden" id="catId">
+                <div class="form-field"><label for="c-name">Category Name *</label><input type="text" id="c-name" placeholder="e.g., Assessment Tax" required></div>
+                <div class="form-field"><label for="c-type">Type *</label>
+                    <select id="c-type" required>
+                        <option value="Revenue">Revenue</option>
+                        <option value="Expenditure">Expenditure</option>
+                    </select>
+                </div>
+                <div class="form-actions">
+                    <button type="submit" class="btn primary" id="btnSubmitCat" style="flex:1;"><i class="fas fa-plus"></i> Add Category</button>
+                    <button type="button" class="btn ghost" id="btnCancelCat" style="display:none;">Cancel</button>
+                </div>
+            </form>
+
+            <ul class="mini-list" id="catList"></ul>
+        </details>
+    </aside>
+
+    <main class="main-area">
+
+        <div class="kpi-row">
+            <div class="kpi-card c1"><div class="kpi-icon"><i class="fas fa-arrow-trend-up"></i></div><div><div class="kpi-value" id="kpiRevenue">Rs. 0</div><div class="kpi-label">Total Revenue (This Year)</div></div></div>
+            <div class="kpi-card c2"><div class="kpi-icon"><i class="fas fa-arrow-trend-down"></i></div><div><div class="kpi-value" id="kpiExpenditure">Rs. 0</div><div class="kpi-label">Total Expenditure (This Year)</div></div></div>
+            <div class="kpi-card c3"><div class="kpi-icon"><i class="fas fa-scale-balanced"></i></div><div><div class="kpi-value" id="kpiNet">Rs. 0</div><div class="kpi-label">Net Balance</div></div></div>
+            <div class="kpi-card c4"><div class="kpi-icon"><i class="fas fa-receipt"></i></div><div><div class="kpi-value" id="kpiCount">0</div><div class="kpi-label">Total Transactions</div></div></div>
+        </div>
+
+        <div class="panel-row">
+            <div class="panel">
+                <div class="panel-header"><div class="panel-title"><i class="fas fa-chart-column"></i> Revenue vs Expenditure — Last 6 Months</div></div>
+                <div class="chart-wrap"><canvas id="trendChart"></canvas></div>
+            </div>
+            <div class="panel">
+                <div class="panel-header"><div class="panel-title"><i class="fas fa-chart-pie"></i> Expenditure by Category</div></div>
+                <div class="chart-wrap"><canvas id="categoryChart"></canvas></div>
+            </div>
+        </div>
+
+        <div class="records-toolbar">
+            <div><span class="records-title"><i class="fas fa-list"></i> Transaction Records</span><span class="records-meta" id="recordsMeta"></span></div>
+            <div class="toolbar-btns">
+                <div class="search-wrap"><i class="fas fa-search"></i><input type="text" id="searchInput" placeholder="Search description, voucher"></div>
+                <select class="toolbar-select" id="typeFilter"><option value="all">All Types</option><option value="Revenue">Revenue</option><option value="Expenditure">Expenditure</option></select>
+                <select class="toolbar-select" id="categoryFilter"><option value="all">All Categories</option></select>
+                <button class="pill-btn" id="btnResetFilters"><i class="fas fa-rotate-left"></i> Reset</button>
+                <button class="pill-btn" id="btnExport"><i class="fas fa-download"></i> Get Financial Report</button>
+            </div>
+        </div>
+        <div class="table-card">
+            <div class="table-scroll">
+                <table class="fin-table">
+                    <thead><tr><th>Ref No.</th><th>Date</th><th>Type</th><th>Category</th><th>Description</th><th>Voucher</th><th>Amount</th><th>Actions</th></tr></thead>
+                    <tbody id="tableBody"></tbody>
+                </table>
+            </div>
+        </div>
+    </main>
+</div>
+
+<!-- Delete confirm modal -->
+<div class="modal-overlay" id="modalDelete">
+    <div class="modal-box">
+        <i class="fas fa-triangle-exclamation warn-icon"></i>
+        <h3 id="deleteTitle">Confirm Deletion</h3>
+        <p id="deleteMessage">This record will be permanently removed.</p>
+        <div class="modal-actions">
+            <button class="btn-modal ghost" id="delCancel">Cancel</button>
+            <button class="btn-modal danger" id="delConfirm">Yes, Delete</button>
+        </div>
+    </div>
+</div>
+
+<script src="../../assets/session.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

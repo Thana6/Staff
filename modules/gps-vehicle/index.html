@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Batticaloa MC — Garbage Truck GPS Reports</title>
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+
+<header>
+  <h1>🗑️ Garbage Collection Vehicle — GPS Reports</h1>
+  <p class="subtitle">Batticaloa Municipal Council</p>
+</header>
+
+<main>
+
+  <section class="controls">
+    <div class="field">
+      <label for="mode">Report range</label>
+      <select id="mode">
+        <option value="yesterday">Yesterday (daily report)</option>
+        <option value="today">Today</option>
+        <option value="thisMonth">This month (so far)</option>
+        <option value="lastMonth">Last month (monthly report)</option>
+        <option value="custom">Custom range</option>
+      </select>
+    </div>
+
+    <div class="field custom-dates" id="customDates" hidden>
+      <label for="startDate">From</label>
+      <input type="date" id="startDate">
+      <label for="endDate">To</label>
+      <input type="date" id="endDate">
+    </div>
+
+    <div class="field">
+      <button id="generateBtn">Generate Report</button>
+      <button id="exportBtn" class="secondary">Export to Excel</button>
+    </div>
+  </section>
+
+  <section id="status" class="status" hidden></section>
+
+  <section class="table-wrap">
+    <h2>Daily Report</h2>
+    <table id="dailyTable">
+      <thead>
+        <tr>
+          <th>Date</th><th>Vehicle</th><th>Plate</th><th>Start</th><th>End</th>
+          <th>KM</th><th>Waiting Stops (&gt;15min)</th><th>Waiting Minutes</th>
+          <th id="dumpingHeader">Dumping Ground Loads</th>
+        </tr>
+      </thead>
+      <tbody></tbody>
+    </table>
+  </section>
+
+  <section class="table-wrap">
+    <h2>Monthly Summary</h2>
+    <table id="monthlyTable">
+      <thead>
+        <tr>
+          <th>Month</th><th>Vehicle</th><th>Plate</th><th>Days</th>
+          <th>Total KM</th><th>Waiting Stops</th><th>Waiting Minutes</th><th>Dumping Loads</th>
+        </tr>
+      </thead>
+      <tbody></tbody>
+    </table>
+  </section>
+
+</main>
+
+<footer>
+  <p>Data source: ProTrack365 GPS platform · Waiting threshold: 15 minutes</p>
+</footer>
+
+<script src="assets/app.js"></script>
+</body>
+</html>

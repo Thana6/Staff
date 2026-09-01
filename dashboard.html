@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Staff Dashboard - Batticaloa Municipal Council</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Playfair+Display:wght@600;700&family=IBM+Plex+Mono:wght@500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body class="portal-body">
+
+<aside class="sidebar" id="sidebar">
+    <div class="sidebar-brand">
+        <div class="mark"><i class="fas fa-landmark-dome"></i></div>
+        <div>
+            <strong>Batticaloa MC</strong>
+            <small>Staff Portal</small>
+        </div>
+    </div>
+    <nav class="sidebar-nav" id="sidebar-nav"><!-- populated by dashboard.js based on role --></nav>
+</aside>
+
+<div class="main-area">
+    <header class="topbar">
+        <div style="display:flex;align-items:center;">
+            <button class="sidebar-toggle" id="sidebar-toggle" aria-label="Toggle menu"><i class="fas fa-bars"></i></button>
+            <div class="topbar-title">Executive Overview</div>
+        </div>
+        <div class="topbar-right">
+            <span class="topbar-clock" id="topbar-clock">--</span>
+            <div class="user-chip">
+                <span class="avatar" id="user-avatar">--</span>
+                <div class="info">
+                    <span class="name" id="user-name">&mdash;</span>
+                    <span class="role" id="user-role">&mdash;</span>
+                </div>
+            </div>
+            <button class="logout-btn" id="logout-btn"><i class="fas fa-arrow-right-from-bracket"></i> Logout</button>
+        </div>
+    </header>
+
+    <main class="content">
+        <div class="welcome-row">
+            <h1 id="welcome-title">Welcome back</h1>
+            <p>Council-wide snapshot across citizen services and operations. Use the sidebar or a module card below to get started.</p>
+        </div>
+
+        <div class="stat-row" id="stat-row"></div>
+
+        <div id="module-sections"></div>
+    </main>
+</div>
+
+<script src="assets/session.js?v=3"></script>
+<script src="assets/modules-data.js?v=3"></script>
+<script src="assets/dashboard.js?v=3"></script>
+</body>
+</html>

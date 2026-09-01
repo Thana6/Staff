@@ -1,0 +1,469 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<script>(function(){try{var s=JSON.parse(sessionStorage.getItem("bmc_staff_session")||"null");if(!s||!s.username){window.location.href="../../index.html";}}catch(e){window.location.href="../../index.html";}})();</script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Reservation Management Dashboard - Batticaloa Municipal Council</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<style>
+    :root {
+        --primary: #1a2e5a; --primary-dark: #0f1f40; --primary-light: #243d7a;
+        --gold: #c9a227; --gold-light: #e8bf45; --gold-pale: #fef9ec;
+        --success: #2e7d4f; --success-bg: rgba(46,125,79,0.08);
+        --danger: #c0392b; --danger-bg: rgba(192,57,43,0.08);
+        --warning: #e67e22; --warning-bg: rgba(230,126,34,0.08);
+        --info: #2980b9; --info-bg: rgba(41,128,185,0.08);
+        --purple: #6c4fa1; --purple-bg: rgba(108,79,161,0.08);
+        --whatsapp: #25d366;
+        --bg: #f0f4f8; --surface: #ffffff; --surface-alt: #f7f9fc;
+        --border: #dde3ef; --text: #1a2e5a; --text-muted: #5a6a85; --text-light: #8a96ab;
+        --shadow-sm: 0 1px 3px rgba(26,46,90,0.08); --shadow: 0 4px 14px rgba(26,46,90,0.12);
+        --shadow-md: 0 8px 24px rgba(26,46,90,0.15); --shadow-lg: 0 16px 48px rgba(26,46,90,0.18);
+        --radius-sm: 6px; --radius: 10px; --radius-lg: 16px;
+        --transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: 'Inter', sans-serif; background: var(--bg); color: var(--text); line-height: 1.6; min-height: 100vh; }
+    body::before { content: ''; position: fixed; inset: 0; background-image: radial-gradient(circle at 1px 1px, rgba(26,46,90,0.03) 1px, transparent 0); background-size: 32px 32px; pointer-events: none; z-index: 0; }
+    body > * { position: relative; z-index: 1; }
+    a { color: inherit; }
+
+    .topbar { background: var(--primary-dark); color: rgba(255,255,255,0.75); font-size: 0.78rem; letter-spacing: 0.3px; padding: 0.45rem 1.6rem; display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap; }
+    .topbar i { color: var(--gold); margin-right: 4px; }
+
+    .header-container { background: var(--primary); box-shadow: var(--shadow); padding: 1rem 1.6rem; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; border-bottom: 3px solid var(--gold); }
+    .logo-container { display: flex; align-items: center; gap: 14px; }
+    .logo { height: 52px; width: 52px; object-fit: contain; border-radius: 50%; background: white; padding: 4px; box-shadow: 0 0 0 3px var(--gold); display: flex; align-items: center; justify-content: center; overflow: hidden; }
+    .logo img { width: 100%; height: 100%; object-fit: cover; }
+    .council-name { font-family: 'Playfair Display', serif; font-size: 1.2rem; font-weight: 700; color: #fff; line-height: 1.3; }
+    .council-name span { color: var(--gold-light); display: block; font-size: 0.8rem; font-family: 'Inter', sans-serif; font-weight: 400; letter-spacing: 0.5px; text-transform: uppercase; }
+    .header-right { display: flex; align-items: center; gap: 10px; }
+    .admin-chip { display: flex; align-items: center; gap: 8px; background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.14); padding: 0.4rem 0.9rem 0.4rem 0.4rem; border-radius: 999px; color: #fff; font-size: 0.82rem; font-weight: 600; }
+    .admin-chip .avatar { width: 26px; height: 26px; border-radius: 50%; background: var(--gold); color: var(--primary-dark); display: flex; align-items: center; justify-content: center; font-size: 0.75rem; font-weight: 800; }
+    .home-button { padding: 0.5rem 1rem; background: var(--gold); border-radius: var(--radius-sm); font-weight: 600; font-size: 0.8rem; text-decoration: none; color: var(--primary-dark); display: flex; align-items: center; gap: 0.4rem; transition: var(--transition); border: none; cursor: pointer; }
+    .home-button:hover { background: var(--gold-light); transform: translateY(-1px); }
+
+    .shell { max-width: 1360px; margin: 0 auto; padding: 24px 24px 60px; }
+
+    .kpi-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px; margin-bottom: 26px; }
+    .kpi-card { background: var(--surface); border-radius: var(--radius-lg); padding: 1.3rem 1.4rem; box-shadow: var(--shadow-sm); border: 1px solid var(--border); display: flex; align-items: center; gap: 16px; transition: var(--transition); }
+    .kpi-card:hover { box-shadow: var(--shadow-md); transform: translateY(-2px); }
+    .kpi-icon { width: 52px; height: 52px; border-radius: 14px; display: flex; align-items: center; justify-content: center; font-size: 1.25rem; flex-shrink: 0; }
+    .kpi-card.c1 .kpi-icon { background: rgba(26,46,90,0.08); color: var(--primary); }
+    .kpi-card.c2 .kpi-icon { background: var(--warning-bg); color: var(--warning); }
+    .kpi-card.c3 .kpi-icon { background: var(--info-bg); color: var(--info); }
+    .kpi-card.c4 .kpi-icon { background: var(--success-bg); color: var(--success); }
+    .kpi-value { font-size: 1.7rem; font-weight: 800; color: var(--primary); line-height: 1.1; font-family: 'Playfair Display', serif; }
+    .kpi-label { font-size: 0.78rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.5px; font-weight: 600; margin-top: 2px; }
+    .kpi-sub { font-size: 0.74rem; margin-top: 4px; font-weight: 600; color: var(--text-light); }
+
+    .section-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); box-shadow: var(--shadow-sm); padding: 1.3rem 1.4rem; margin-bottom: 22px; }
+    .section-card-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 1rem; flex-wrap: wrap; gap: 8px; }
+    .section-card-title { font-size: 0.92rem; font-weight: 700; color: var(--primary); display: flex; align-items: center; gap: 8px; }
+    .section-card-title i { color: var(--gold); }
+    .section-card-meta { font-size: 0.74rem; color: var(--text-light); }
+
+    /* Venue availability grid */
+    .avail-table { width: 100%; border-collapse: collapse; font-size: 0.8rem; }
+    .avail-table th { text-align: center; font-weight: 700; color: var(--text-muted); padding: 6px 4px; font-size: 0.72rem; }
+    .avail-table th:first-child { text-align: left; }
+    .avail-table td { text-align: center; padding: 4px; }
+    .avail-venue-cell { text-align: left !important; font-weight: 700; color: var(--primary); font-size: 0.82rem; padding-right: 10px !important; white-space: nowrap; }
+    .avail-cell {
+        width: 34px; height: 34px; border-radius: 8px; display: inline-flex; align-items: center; justify-content: center;
+        font-weight: 700; font-size: 0.76rem; cursor: pointer; transition: var(--transition); border: 1px solid var(--border);
+    }
+    .avail-cell.free { background: var(--surface-alt); color: var(--text-light); }
+    .avail-cell.busy-1 { background: var(--gold-pale); color: #a88520; border-color: rgba(201,162,39,0.35); }
+    .avail-cell.busy-2 { background: var(--warning-bg); color: var(--warning); border-color: rgba(230,126,34,0.35); }
+    .avail-cell.busy-3 { background: var(--danger-bg); color: var(--danger); border-color: rgba(192,57,43,0.35); }
+    .avail-cell:hover { transform: scale(1.1); box-shadow: var(--shadow-sm); }
+    .avail-legend { display: flex; gap: 14px; margin-top: 12px; font-size: 0.76rem; color: var(--text-muted); flex-wrap: wrap; }
+    .avail-legend span { display: inline-flex; align-items: center; gap: 5px; }
+    .avail-legend .dot { width: 10px; height: 10px; border-radius: 3px; }
+
+    .chart-row { display: grid; grid-template-columns: 1.6fr 1fr; gap: 18px; margin-bottom: 22px; }
+    .chart-row-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; margin-bottom: 22px; }
+    .chart-canvas-wrap { position: relative; height: 240px; }
+    .chart-canvas-wrap.tall { height: 300px; }
+
+    .activity-feed { display: flex; flex-direction: column; gap: 2px; max-height: 210px; overflow-y: auto; }
+    .activity-row { display: flex; align-items: center; gap: 10px; padding: 0.6rem 0.3rem; border-bottom: 1px solid var(--border); font-size: 0.83rem; }
+    .activity-row:last-child { border-bottom: none; }
+    .activity-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+    .activity-dot.st-approved { background: var(--info); }
+    .activity-dot.st-confirmed { background: var(--success); }
+    .activity-dot.st-rejected { background: var(--danger); }
+    .activity-dot.st-cancelled { background: var(--text-light); }
+    .activity-row .a-ref { font-family: 'Inter', monospace; font-weight: 700; color: var(--primary); font-size: 0.78rem; }
+    .activity-row .a-text { color: var(--text-muted); flex: 1; }
+    .activity-row .a-time { color: var(--text-light); font-size: 0.74rem; white-space: nowrap; }
+    .activity-empty { color: var(--text-light); font-size: 0.85rem; padding: 1rem 0.3rem; text-align: center; }
+
+    .filter-bar { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 1rem 1.3rem; display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 18px; box-shadow: var(--shadow-sm); }
+    .filter-group { display: flex; flex-direction: column; gap: 4px; }
+    .filter-group label { font-size: 0.7rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.4px; color: var(--text-light); }
+    .filter-bar select, .filter-bar input[type="text"] { padding: 0.55rem 0.8rem; border-radius: var(--radius-sm); border: 1.5px solid var(--border); font-family: inherit; font-size: 0.85rem; color: var(--text); background: var(--surface-alt); min-width: 150px; }
+    .filter-bar select:focus, .filter-bar input:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px rgba(26,46,90,0.10); }
+    .search-wrap { position: relative; flex: 1; min-width: 190px; }
+    .search-wrap i { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: var(--text-light); font-size: 0.85rem; }
+    .search-wrap input { width: 100%; padding-left: 2.2rem; }
+    .filter-actions { display: flex; gap: 8px; align-self: flex-end; flex-wrap: wrap; }
+    .btn-sm { padding: 0.55rem 0.95rem; border-radius: var(--radius-sm); font-size: 0.82rem; font-weight: 700; border: none; cursor: pointer; display: flex; align-items: center; gap: 6px; transition: var(--transition); white-space: nowrap; }
+    .btn-sm.export { background: var(--surface-alt); color: var(--primary); border: 1.5px solid var(--border); }
+    .btn-sm.export:hover { background: var(--border); }
+    .btn-sm.print-report { background: var(--gold-pale); color: #a88520; border: 1.5px solid rgba(201,162,39,0.35); }
+    .btn-sm.print-report:hover { background: #fbeecb; }
+    .btn-sm.reset { background: transparent; color: var(--text-muted); border: 1.5px solid var(--border); }
+    .btn-sm.reset:hover { color: var(--danger); border-color: var(--danger-bg); }
+
+    .table-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); box-shadow: var(--shadow-sm); overflow: hidden; }
+    .table-card-header { display: flex; align-items: center; justify-content: space-between; padding: 1.1rem 1.4rem; border-bottom: 1px solid var(--border); }
+    .table-card-title { font-size: 0.95rem; font-weight: 700; color: var(--primary); display: flex; align-items: center; gap: 8px; }
+    .table-card-title i { color: var(--gold); }
+    .table-count { font-size: 0.8rem; color: var(--text-muted); }
+    .table-scroll { overflow-x: auto; }
+    table.res-table { width: 100%; border-collapse: collapse; min-width: 1080px; }
+    .res-table th { text-align: left; font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.4px; color: var(--text-light); font-weight: 700; padding: 0.7rem 1rem; background: var(--surface-alt); border-bottom: 1px solid var(--border); white-space: nowrap; }
+    .res-table td { padding: 0.8rem 1rem; border-bottom: 1px solid var(--border); font-size: 0.85rem; vertical-align: middle; }
+    .res-table tbody tr:hover { background: var(--surface-alt); }
+    .res-table tbody tr:last-child td { border-bottom: none; }
+    .ref-cell { font-family: 'Inter', monospace; font-weight: 700; color: var(--primary); font-size: 0.82rem; }
+    .cat-cell { color: var(--text); }
+    .cat-cell small { display: block; color: var(--text-light); font-size: 0.74rem; }
+
+    .badge { display: inline-flex; align-items: center; gap: 4px; padding: 3px 10px; border-radius: 20px; font-size: 0.72rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.3px; white-space: nowrap; }
+    .badge.st-pending { background: var(--warning-bg); color: var(--warning); }
+    .badge.st-approved { background: var(--info-bg); color: var(--info); }
+    .badge.st-confirmed { background: var(--success-bg); color: var(--success); }
+    .badge.st-rejected { background: var(--danger-bg); color: var(--danger); }
+    .badge.st-cancelled { background: #eef2f7; color: var(--text-light); }
+
+    .action-cell { display: flex; gap: 6px; flex-wrap: wrap; }
+    .icon-btn { width: 32px; height: 32px; border-radius: 8px; border: 1px solid var(--border); background: var(--surface-alt); color: var(--text-muted); display: flex; align-items: center; justify-content: center; cursor: pointer; transition: var(--transition); font-size: 0.82rem; }
+    .icon-btn:hover { transform: translateY(-1px); box-shadow: var(--shadow-sm); }
+    .icon-btn.approve { color: var(--info); border-color: rgba(41,128,185,0.3); }
+    .icon-btn.approve:hover { background: var(--info-bg); }
+    .icon-btn.reject { color: var(--danger); border-color: rgba(192,57,43,0.3); }
+    .icon-btn.reject:hover { background: var(--danger-bg); }
+    .icon-btn.confirm { color: var(--success); border-color: rgba(46,125,79,0.3); }
+    .icon-btn.confirm:hover { background: var(--success-bg); }
+    .icon-btn.cancel { color: var(--text-muted); border-color: var(--border); }
+    .icon-btn.cancel:hover { background: var(--surface-alt); }
+    .icon-btn.whatsapp { color: var(--whatsapp); border-color: rgba(37,211,102,0.3); }
+    .icon-btn.whatsapp:hover { background: rgba(37,211,102,0.1); }
+    .icon-btn.print { color: #a88520; border-color: rgba(201,162,39,0.35); }
+    .icon-btn.print:hover { background: var(--gold-pale); }
+    .icon-btn.view { color: var(--purple); border-color: rgba(108,79,161,0.3); }
+    .icon-btn.view:hover { background: var(--purple-bg); }
+
+    .pagination { display: flex; align-items: center; justify-content: space-between; padding: 0.9rem 1.4rem; border-top: 1px solid var(--border); font-size: 0.82rem; color: var(--text-muted); }
+    .pagination-btns { display: flex; gap: 6px; }
+    .pagination-btns button { width: 30px; height: 30px; border-radius: 7px; border: 1px solid var(--border); background: var(--surface); color: var(--text-muted); cursor: pointer; font-size: 0.8rem; font-weight: 600; }
+    .pagination-btns button.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .pagination-btns button:disabled { opacity: 0.4; cursor: not-allowed; }
+
+    .modal-overlay { position: fixed; inset: 0; background: rgba(15,31,64,0.55); display: none; align-items: center; justify-content: center; z-index: 200; padding: 20px; }
+    .modal-overlay.active { display: flex; }
+    .modal-box { background: var(--surface); border-radius: var(--radius-lg); width: 100%; max-width: 480px; max-height: 88vh; overflow-y: auto; box-shadow: var(--shadow-lg); padding: 1.6rem; position: relative; }
+    .modal-box.wide { max-width: 620px; }
+    .modal-close { position: absolute; top: 14px; right: 14px; width: 32px; height: 32px; border-radius: 50%; border: none; background: var(--surface-alt); color: var(--text-muted); cursor: pointer; display: flex; align-items: center; justify-content: center; }
+    .modal-title { font-family: 'Playfair Display', serif; font-size: 1.2rem; color: var(--primary); margin-bottom: 4px; display: flex; align-items: center; gap: 8px; }
+    .modal-title i { color: var(--gold); }
+    .modal-sub { color: var(--text-muted); font-size: 0.85rem; margin-bottom: 1.2rem; }
+    .modal-field { margin-bottom: 1rem; }
+    .modal-field label { display: block; font-size: 0.8rem; font-weight: 700; color: var(--text); margin-bottom: 5px; }
+    .modal-field select, .modal-field textarea, .modal-field input { width: 100%; padding: 0.65rem 0.9rem; border-radius: var(--radius-sm); border: 1.5px solid var(--border); font-family: inherit; font-size: 0.87rem; background: var(--surface-alt); color: var(--text); }
+    .modal-field textarea { resize: vertical; min-height: 80px; }
+    .modal-actions { display: flex; gap: 10px; margin-top: 1.3rem; }
+    .btn-modal { flex: 1; padding: 0.75rem; border-radius: var(--radius-sm); font-weight: 700; font-size: 0.87rem; border: none; cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 8px; transition: var(--transition); }
+    .btn-modal.primary { background: var(--primary); color: #fff; }
+    .btn-modal.primary:hover { background: var(--primary-light); }
+    .btn-modal.success { background: var(--success); color: #fff; }
+    .btn-modal.success:hover { filter: brightness(1.08); }
+    .btn-modal.danger { background: var(--danger); color: #fff; }
+    .btn-modal.danger:hover { filter: brightness(1.08); }
+    .btn-modal.ghost { background: var(--surface-alt); color: var(--text); border: 1.5px solid var(--border); flex: 0 0 auto; }
+
+    .detail-grid { display: grid; grid-template-columns: 130px 1fr; gap: 0.6rem 1rem; font-size: 0.86rem; margin-bottom: 1rem; }
+    .detail-label { font-weight: 600; color: var(--text-muted); }
+    .detail-value { color: var(--text); word-break: break-word; }
+
+    .toast-container { position: fixed; top: 20px; right: 20px; z-index: 999; display: flex; flex-direction: column; gap: 8px; }
+    .toast { padding: 0.8rem 1.2rem; border-radius: var(--radius-sm); font-size: 0.84rem; font-weight: 600; display: flex; align-items: center; gap: 8px; box-shadow: var(--shadow-md); animation: toastIn 0.3s ease-out; max-width: 360px; }
+    .toast.success { background: #d4edda; color: #155724; border: 1px solid #c3e6cb; }
+    .toast.info { background: #d1ecf1; color: #0c5460; border: 1px solid #bee5eb; }
+    @keyframes toastIn { from { opacity: 0; transform: translateX(40px); } to { opacity: 1; transform: translateX(0); } }
+    @keyframes toastOut { from { opacity: 1; transform: translateX(0); } to { opacity: 0; transform: translateX(40px); } }
+
+    .printable-slip { display: none; }
+    .slip-ticket { width: 100%; max-width: 420px; margin: 0 auto; padding: 20px; border: 2px solid var(--primary); border-radius: 10px; background: #fff; }
+    .slip-header { text-align: center; margin-bottom: 16px; padding-bottom: 12px; border-bottom: 1px dashed #ccc; }
+    .slip-header h2 { color: var(--primary); margin: 8px 0 2px; font-family: 'Playfair Display', serif; }
+    .slip-header p { color: var(--text-muted); font-size: .85rem; }
+    .slip-ref { font-size: 1.3rem; font-weight: 800; color: var(--primary); text-align: center; margin: 10px 0; font-family: 'Inter', monospace; }
+    .slip-detail { display: flex; justify-content: space-between; gap: 12px; margin-bottom: 7px; font-size: .88rem; }
+    .slip-detail label { font-weight: 700; color: #555; }
+    .slip-qr { display: flex; justify-content: center; margin: 14px 0; }
+    .slip-note { text-align: center; font-style: italic; font-size: .82rem; color: var(--text-muted); margin-top: 10px; }
+
+    .printable-report { display: none; }
+    .report-title { text-align: center; margin-bottom: 6px; font-family: 'Playfair Display', serif; color: var(--primary); }
+    .report-meta { text-align: center; color: var(--text-muted); font-size: .85rem; margin-bottom: 18px; }
+    table.report-table { width: 100%; border-collapse: collapse; font-size: 11px; }
+    .report-table th, .report-table td { border: 1px solid #999; padding: 5px 7px; text-align: left; }
+    .report-table th { background: #eee; }
+
+    @media print {
+        body * { visibility: hidden; }
+        .printable-slip, .printable-slip *, .printable-report, .printable-report * { visibility: visible; }
+        .printable-slip { display: block; position: absolute; left: 0; top: 0; width: 100%; }
+        .printable-report { display: block; position: absolute; left: 0; top: 0; width: 100%; padding: 10mm; }
+        @page { margin: 10mm; }
+    }
+
+    @media (max-width: 1180px) {
+        .kpi-row { grid-template-columns: repeat(2, 1fr); }
+        .chart-row { grid-template-columns: 1fr; }
+        .chart-row-3 { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media (max-width: 720px) {
+        .kpi-row { grid-template-columns: 1fr; }
+        .chart-row-3 { grid-template-columns: 1fr; }
+        .shell { padding: 18px 14px 40px; }
+        .filter-bar { flex-direction: column; align-items: stretch; }
+        .filter-actions { align-self: stretch; }
+    }
+</style>
+</head>
+<body>
+<div id="bmc-portal-bar" style="background:#0f1f40;color:#fff;padding:9px 18px;font-family:Inter,Arial,sans-serif;font-size:0.82rem;display:flex;align-items:center;justify-content:space-between;gap:12px;position:relative;z-index:500;">
+  <a href="../../dashboard.html" style="color:#e8bf45;text-decoration:none;font-weight:600;display:flex;align-items:center;gap:6px;">&larr; Back to Staff Dashboard</a>
+  <span id="bmc-portal-user" style="opacity:0.85;"></span>
+</div>
+<script>document.addEventListener("DOMContentLoaded",function(){try{var s=JSON.parse(sessionStorage.getItem("bmc_staff_session")||"null");var el=document.getElementById("bmc-portal-user");if(s&&el)el.textContent=s.username+" \u00b7 "+s.role+" \u00b7 Batticaloa MC Staff Portal";}catch(e){}});</script>
+
+<div class="toast-container" id="toastContainer"></div>
+
+<div class="topbar">
+    <span><i class="fas fa-map-marker-alt"></i> Batticaloa Municipal Council &mdash; Staff Portal</span>
+    <span><i class="fas fa-clock"></i> <span id="datetime">--</span></span>
+</div>
+
+<div class="header-container">
+    <div class="logo-container">
+        <div class="logo"><img src="https://batticaloa.mc.gov.lk/logo" alt="BMC Logo" onerror="this.parentElement.textContent='BMC'"></div>
+        <div class="council-name">
+            Venue Reservations
+            <span>Approval &amp; Confirmation Dashboard</span>
+        </div>
+    </div>
+    <div class="header-right">
+        <div class="admin-chip"><span class="avatar" id="adminChipAvatar">--</span> <span id="adminChipLabel">Loading&hellip;</span></div>
+        <a href="Index.html" class="home-button"><i class="fas fa-home"></i> Home</a>
+    </div>
+</div>
+
+<div class="shell">
+
+    <div class="kpi-row">
+        <div class="kpi-card c1">
+            <div class="kpi-icon"><i class="fas fa-calendar-days"></i></div>
+            <div><div class="kpi-value" id="kpi-total">0</div><div class="kpi-label">Total Reservations</div></div>
+        </div>
+        <div class="kpi-card c2">
+            <div class="kpi-icon"><i class="fas fa-hourglass-half"></i></div>
+            <div><div class="kpi-value" id="kpi-pending">0</div><div class="kpi-label">Pending Approval</div></div>
+        </div>
+        <div class="kpi-card c3">
+            <div class="kpi-icon"><i class="fas fa-thumbs-up"></i></div>
+            <div><div class="kpi-value" id="kpi-approved">0</div><div class="kpi-label">Approved</div><div class="kpi-sub">awaiting confirmation</div></div>
+        </div>
+        <div class="kpi-card c4">
+            <div class="kpi-icon"><i class="fas fa-circle-check"></i></div>
+            <div><div class="kpi-value" id="kpi-confirmed">0</div><div class="kpi-label">Confirmed</div></div>
+        </div>
+    </div>
+
+    <div class="section-card">
+        <div class="section-card-header">
+            <div class="section-card-title"><i class="fas fa-table-cells"></i> Venue Availability</div>
+            <div class="section-card-meta">Next 7 days &middot; approved &amp; confirmed bookings</div>
+        </div>
+        <div class="table-scroll">
+            <table class="avail-table" id="avail-table"></table>
+        </div>
+        <div class="avail-legend">
+            <span><span class="dot" style="background:var(--surface-alt);border:1px solid var(--border);"></span> Free</span>
+            <span><span class="dot" style="background:var(--gold-pale);"></span> 1 booking</span>
+            <span><span class="dot" style="background:var(--warning-bg);"></span> 2 bookings</span>
+            <span><span class="dot" style="background:var(--danger-bg);"></span> 3+ bookings</span>
+        </div>
+    </div>
+
+    <div class="chart-row">
+        <div class="section-card" style="margin-bottom:0;">
+            <div class="section-card-header">
+                <div class="section-card-title"><i class="fas fa-chart-line"></i> Reservations Trend</div>
+                <div class="section-card-meta">Last 6 months &middot; submitted vs. confirmed</div>
+            </div>
+            <div class="chart-canvas-wrap tall"><canvas id="trendChart"></canvas></div>
+        </div>
+        <div class="section-card" style="margin-bottom:0;">
+            <div class="section-card-header"><div class="section-card-title"><i class="fas fa-chart-pie"></i> Status Breakdown</div></div>
+            <div class="chart-canvas-wrap tall"><canvas id="statusChart"></canvas></div>
+        </div>
+    </div>
+
+    <div class="chart-row-3">
+        <div class="section-card" style="margin-bottom:0;">
+            <div class="section-card-header"><div class="section-card-title"><i class="fas fa-building"></i> Venue Popularity</div></div>
+            <div class="chart-canvas-wrap"><canvas id="venueChart"></canvas></div>
+        </div>
+        <div class="section-card" style="margin-bottom:0;">
+            <div class="section-card-header"><div class="section-card-title"><i class="fas fa-clock"></i> Booking Type</div></div>
+            <div class="chart-canvas-wrap"><canvas id="typeChart"></canvas></div>
+        </div>
+        <div class="section-card" style="margin-bottom:0;">
+            <div class="section-card-header"><div class="section-card-title"><i class="fas fa-ban"></i> Rejection Reasons</div></div>
+            <div class="chart-canvas-wrap"><canvas id="rejectionChart"></canvas></div>
+        </div>
+    </div>
+
+    <div class="section-card">
+        <div class="section-card-header">
+            <div class="section-card-title"><i class="fas fa-clock-rotate-left"></i> Recent Activity</div>
+            <div class="section-card-meta">Most recent first</div>
+        </div>
+        <div class="activity-feed" id="activity-feed"></div>
+    </div>
+
+    <div class="filter-bar">
+        <div class="filter-group"><label for="f-month">Month</label><select id="f-month"><option value="all">All Time</option></select></div>
+        <div class="filter-group">
+            <label for="f-status">Status</label>
+            <select id="f-status">
+                <option value="all">All Statuses</option>
+                <option value="pending">Pending</option>
+                <option value="approved">Approved</option>
+                <option value="confirmed">Confirmed</option>
+                <option value="rejected">Rejected</option>
+                <option value="cancelled">Cancelled</option>
+            </select>
+        </div>
+        <div class="filter-group"><label for="f-venue">Venue</label><select id="f-venue"><option value="all">All Venues</option></select></div>
+        <div class="filter-group search-wrap" style="flex:1;">
+            <label for="f-search">Search</label>
+            <div style="position:relative;"><i class="fas fa-search"></i><input type="text" id="f-search" placeholder="Reference, name/club, or phone..."></div>
+        </div>
+        <div class="filter-actions">
+            <button class="btn-sm reset" id="reset-filters"><i class="fas fa-rotate-left"></i> Reset</button>
+            <button class="btn-sm print-report" id="print-report"><i class="fas fa-print"></i> Print Report</button>
+            <button class="btn-sm export" id="export-csv"><i class="fas fa-download"></i> Export CSV</button>
+        </div>
+    </div>
+
+    <div class="table-card">
+        <div class="table-card-header">
+            <div class="table-card-title"><i class="fas fa-list-ul"></i> Reservations</div>
+            <div class="table-count" id="table-count">0 records</div>
+        </div>
+        <div class="table-scroll">
+            <table class="res-table">
+                <thead><tr><th>Reference</th><th>Applicant</th><th>Venue</th><th>Date / Time</th><th>Status</th><th>Actions</th></tr></thead>
+                <tbody id="table-body"></tbody>
+            </table>
+        </div>
+        <div class="pagination">
+            <span id="page-info">Showing 0-0 of 0</span>
+            <div class="pagination-btns" id="page-btns"></div>
+        </div>
+    </div>
+
+</div>
+
+<!-- Reject modal -->
+<div class="modal-overlay" id="modal-reject">
+    <div class="modal-box">
+        <button class="modal-close" data-close="modal-reject">&times;</button>
+        <div class="modal-title"><i class="fas fa-ban"></i> Reject Reservation</div>
+        <div class="modal-sub" id="reject-ref-label">Reference: &mdash;</div>
+        <div class="modal-field">
+            <label for="reject-reason">Reason</label>
+            <select id="reject-reason">
+                <option value="Date conflict with another booking">Date conflict with another booking</option>
+                <option value="Incomplete documentation">Incomplete documentation</option>
+                <option value="Venue under maintenance">Venue under maintenance</option>
+                <option value="Event type not permitted per MC Ordinance">Event type not permitted per MC Ordinance</option>
+                <option value="Capacity exceeds venue limit">Capacity exceeds venue limit</option>
+                <option value="Other">Other</option>
+            </select>
+        </div>
+        <div class="modal-field"><label for="reject-note">Note to applicant (optional)</label><textarea id="reject-note" placeholder="Any further detail..."></textarea></div>
+        <div class="modal-actions">
+            <button class="btn-modal ghost" data-close="modal-reject">Cancel</button>
+            <button class="btn-modal danger" id="reject-confirm"><i class="fas fa-ban"></i> Reject &amp; Notify</button>
+        </div>
+    </div>
+</div>
+
+<!-- Cancel modal -->
+<div class="modal-overlay" id="modal-cancel">
+    <div class="modal-box">
+        <button class="modal-close" data-close="modal-cancel">&times;</button>
+        <div class="modal-title"><i class="fas fa-calendar-xmark"></i> Cancel Confirmed Booking</div>
+        <div class="modal-sub" id="cancel-ref-label">Reference: &mdash;</div>
+        <div class="modal-field"><label for="cancel-note">Reason for cancellation</label><textarea id="cancel-note" placeholder="e.g. Venue closed for emergency repairs"></textarea></div>
+        <div class="modal-actions">
+            <button class="btn-modal ghost" data-close="modal-cancel">Back</button>
+            <button class="btn-modal danger" id="cancel-confirm"><i class="fas fa-calendar-xmark"></i> Cancel &amp; Notify</button>
+        </div>
+    </div>
+</div>
+
+<!-- View modal -->
+<div class="modal-overlay" id="modal-view">
+    <div class="modal-box wide">
+        <button class="modal-close" data-close="modal-view">&times;</button>
+        <div class="modal-title"><i class="fas fa-file-lines"></i> Reservation Details</div>
+        <div class="modal-sub" id="view-ref-label">Reference: &mdash;</div>
+        <div class="detail-grid" id="view-detail-grid"></div>
+    </div>
+</div>
+
+<!-- Printable confirmation slip -->
+<div class="printable-slip" id="printable-slip">
+    <div class="slip-ticket">
+        <div class="slip-header">
+            <div style="font-weight:800;color:var(--primary);">Batticaloa Municipal Council</div>
+            <h2>Reservation Confirmation</h2>
+            <p>Venue &amp; Grounds Booking</p>
+        </div>
+        <div class="slip-ref" id="sl-ref">RES-2026-000000</div>
+        <div class="slip-detail"><label>Applicant:</label><span id="sl-name"></span></div>
+        <div class="slip-detail"><label>Phone:</label><span id="sl-phone"></span></div>
+        <div class="slip-detail"><label>Venue:</label><span id="sl-venue"></span></div>
+        <div class="slip-detail"><label>Date:</label><span id="sl-date"></span></div>
+        <div class="slip-detail"><label>Time:</label><span id="sl-time"></span></div>
+        <div class="slip-qr" id="sl-qr"></div>
+        <p class="slip-note">Please bring this confirmation and your NIC when visiting the venue.</p>
+    </div>
+</div>
+
+<div class="printable-report" id="printable-report">
+    <div class="report-title"><h2>Batticaloa Municipal Council &mdash; Reservations Report</h2></div>
+    <div class="report-meta" id="report-meta">Generated &mdash;</div>
+    <table class="report-table" id="report-table">
+        <thead><tr><th>Ref</th><th>Applicant</th><th>Venue</th><th>Date</th><th>Time</th><th>Status</th></tr></thead>
+        <tbody id="report-body"></tbody>
+    </table>
+</div>
+
+<script src="../../assets/session.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

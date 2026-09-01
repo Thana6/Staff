@@ -1,0 +1,491 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<script>(function(){try{var s=JSON.parse(sessionStorage.getItem("bmc_staff_session")||"null");if(!s||!s.username){window.location.href="../../index.html";}}catch(e){window.location.href="../../index.html";}})();</script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Asset Management - Batticaloa Municipal Council</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+    :root {
+        --primary: #1a2e5a;
+        --primary-dark: #0f1f40;
+        --primary-light: #243d7a;
+        --gold: #c9a227;
+        --gold-light: #e8bf45;
+        --gold-pale: #fef9ec;
+        --success: #2e7d4f;
+        --success-bg: rgba(46,125,79,0.08);
+        --danger: #c0392b;
+        --danger-bg: rgba(192,57,43,0.08);
+        --warning: #e67e22;
+        --warning-bg: rgba(230,126,34,0.08);
+        --info: #2980b9;
+        --info-bg: rgba(41,128,185,0.08);
+        --purple: #6c4fa1;
+        --purple-bg: rgba(108,79,161,0.08);
+        --bg: #f0f4f8;
+        --surface: #ffffff;
+        --surface-alt: #f7f9fc;
+        --border: #dde3ef;
+        --text: #1a2e5a;
+        --text-muted: #5a6a85;
+        --text-light: #8a96ab;
+        --shadow-sm: 0 1px 3px rgba(26,46,90,0.08);
+        --shadow: 0 4px 14px rgba(26,46,90,0.12);
+        --shadow-md: 0 8px 24px rgba(26,46,90,0.15);
+        --shadow-lg: 0 16px 48px rgba(26,46,90,0.18);
+        --radius-sm: 6px;
+        --radius: 10px;
+        --radius-lg: 16px;
+        --sidebar-w: 340px;
+        --transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: 'Inter', sans-serif; background: var(--bg); color: var(--text); line-height: 1.6; min-height: 100vh; }
+    a { color: inherit; }
+    button { font-family: inherit; cursor: pointer; }
+
+    .topbar { background: var(--primary-dark); color: rgba(255,255,255,0.75); font-size: 0.78rem; letter-spacing: 0.3px; padding: 0.45rem 1.6rem; display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap; }
+    .topbar i { color: var(--gold); margin-right: 4px; }
+    .header-container { background: var(--primary); box-shadow: var(--shadow); padding: 0.9rem 1.6rem; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; border-bottom: 3px solid var(--gold); }
+    .logo-container { display: flex; align-items: center; gap: 14px; }
+    .logo { height: 50px; width: 50px; object-fit: contain; border-radius: 50%; background: white; padding: 4px; box-shadow: 0 0 0 3px var(--gold); display: flex; align-items: center; justify-content: center; overflow: hidden; }
+    .logo img { width: 100%; height: 100%; object-fit: cover; }
+    .council-name { font-family: 'Playfair Display', serif; font-size: 1.15rem; font-weight: 700; color: #fff; line-height: 1.3; }
+    .council-name span { color: var(--gold-light); display: block; font-size: 0.78rem; font-family: 'Inter', sans-serif; font-weight: 400; letter-spacing: 0.5px; text-transform: uppercase; }
+    .header-right { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .home-button { padding: 0.5rem 1rem; background: var(--gold); border-radius: var(--radius-sm); font-weight: 600; font-size: 0.8rem; text-decoration: none; color: var(--primary-dark); display: flex; align-items: center; gap: 0.4rem; transition: var(--transition); border: none; }
+    .home-button:hover { background: var(--gold-light); transform: translateY(-1px); }
+    .tool-btn { padding: 0.5rem 0.85rem; background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.16); border-radius: var(--radius-sm); font-weight: 600; font-size: 0.8rem; color: #fff; display: flex; align-items: center; gap: 0.4rem; transition: var(--transition); }
+    .tool-btn:hover { background: rgba(255,255,255,0.16); }
+
+    .shell { display: flex; align-items: flex-start; gap: 22px; max-width: 1650px; margin: 0 auto; padding: 22px 22px 60px; }
+
+    /* Sidebar */
+    .form-sidebar { width: var(--sidebar-w); flex-shrink: 0; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); box-shadow: var(--shadow-sm); padding: 1.3rem 1.4rem; transition: var(--transition); overflow: hidden; max-height: calc(100vh - 44px); overflow-y: auto; position: sticky; top: 22px; }
+    .shell.sidebar-collapsed .form-sidebar { width: 0; padding: 1.3rem 0; border: none; opacity: 0; pointer-events: none; }
+    .form-sidebar-title { font-family: 'Playfair Display', serif; font-size: 1.02rem; color: var(--primary); font-weight: 700; display: flex; align-items: center; gap: 8px; margin-bottom: 1.1rem; white-space: nowrap; }
+    .form-sidebar-title i { color: var(--gold); }
+    .form-section-label { font-size: 0.7rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.5px; color: var(--gold); margin: 1.1rem 0 0.6rem; padding-top: 0.9rem; border-top: 1px dashed var(--border); display: flex; align-items: center; gap: 6px; }
+    .form-section-label:first-of-type { border-top: none; padding-top: 0; margin-top: 0; }
+    .form-field { margin-bottom: 0.85rem; }
+    .form-field label { display: block; font-size: 0.76rem; font-weight: 700; color: var(--text); margin-bottom: 5px; }
+    .form-field input[type="text"], .form-field input[type="date"], .form-field input[type="number"], .form-field select, .form-field textarea {
+        width: 100%; padding: 0.58rem 0.75rem; border-radius: var(--radius-sm); border: 1.5px solid var(--border);
+        font-family: inherit; font-size: 0.84rem; color: var(--text); background: var(--surface-alt); transition: var(--transition);
+    }
+    .form-field textarea { resize: vertical; min-height: 48px; }
+    .form-field input:focus, .form-field select:focus, .form-field textarea:focus { outline: none; border-color: var(--primary); background: #fff; box-shadow: 0 0 0 3px rgba(26,46,90,0.10); }
+    .form-row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .form-actions { display: flex; gap: 8px; margin-top: 1.2rem; }
+    .btn { padding: 0.68rem 1rem; border-radius: var(--radius-sm); font-weight: 700; font-size: 0.84rem; border: none; display: flex; align-items: center; justify-content: center; gap: 7px; transition: var(--transition); }
+    .btn.primary { background: var(--primary); color: #fff; flex: 1; }
+    .btn.primary:hover { background: var(--primary-light); }
+    .btn.ghost { background: var(--surface-alt); color: var(--text-muted); border: 1.5px solid var(--border); }
+    .btn.ghost:hover { color: var(--danger); border-color: var(--danger); }
+    .edit-banner { display: none; align-items: center; gap: 8px; background: var(--gold-pale); color: #8a6d10; border: 1px solid rgba(201,162,39,0.35); border-radius: var(--radius-sm); padding: 0.5rem 0.75rem; font-size: 0.76rem; font-weight: 600; margin-bottom: 0.9rem; }
+    .edit-banner.visible { display: flex; }
+
+    .photo-drop { border: 1.5px dashed var(--border); border-radius: var(--radius-sm); background: var(--surface-alt); padding: 10px; text-align: center; cursor: pointer; transition: var(--transition); }
+    .photo-drop:hover { border-color: var(--primary); }
+    .photo-drop img { max-width: 100%; max-height: 110px; border-radius: 6px; display: block; margin: 0 auto 6px; }
+    .photo-drop .ph-hint { font-size: 0.72rem; color: var(--text-light); }
+    .photo-drop .ph-hint i { display: block; font-size: 1.3rem; margin-bottom: 4px; color: var(--text-light); }
+
+    /* Main area */
+    .main-area { flex: 1; min-width: 0; }
+
+    .kpi-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-bottom: 20px; }
+    .kpi-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 1.1rem 1.2rem; box-shadow: var(--shadow-sm); display: flex; align-items: center; gap: 14px; transition: var(--transition); }
+    .kpi-card:hover { box-shadow: var(--shadow-md); transform: translateY(-2px); }
+    .kpi-icon { width: 46px; height: 46px; border-radius: 13px; display: flex; align-items: center; justify-content: center; font-size: 1.1rem; flex-shrink: 0; }
+    .kpi-card.c1 .kpi-icon { background: rgba(26,46,90,0.08); color: var(--primary); }
+    .kpi-card.c2 .kpi-icon { background: var(--success-bg); color: var(--success); }
+    .kpi-card.c3 .kpi-icon { background: var(--warning-bg); color: var(--warning); }
+    .kpi-card.c4 .kpi-icon { background: var(--gold-pale); color: #a88520; }
+    .kpi-value { font-size: 1.4rem; font-weight: 800; color: var(--primary); font-family: 'Playfair Display', serif; line-height: 1.1; }
+    .kpi-label { font-size: 0.72rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.4px; font-weight: 600; margin-top: 2px; }
+
+    .panel-row { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; margin-bottom: 20px; }
+    .panel { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); box-shadow: var(--shadow-sm); padding: 1.2rem 1.3rem; }
+    .panel-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 0.9rem; }
+    .panel-title { font-size: 0.88rem; font-weight: 700; color: var(--primary); display: flex; align-items: center; gap: 8px; }
+    .panel-title i { color: var(--gold); }
+    .chart-wrap { position: relative; height: 230px; }
+
+    .records-toolbar { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); box-shadow: var(--shadow-sm); padding: 1rem 1.3rem; margin-bottom: 18px; }
+    .records-title { font-family: 'Playfair Display', serif; font-size: 1.02rem; font-weight: 700; color: var(--primary); display: flex; align-items: center; gap: 8px; }
+    .records-title i { color: var(--gold); }
+    .records-meta { font-size: 0.76rem; color: var(--text-light); font-weight: 500; margin-left: 4px; }
+    .toolbar-btns { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .toolbar-select { padding: 0.5rem 0.7rem; border-radius: 999px; font-size: 0.78rem; font-weight: 700; border: 1.5px solid var(--border); background: var(--surface-alt); color: var(--text-muted); font-family: inherit; }
+    .search-wrap { position: relative; }
+    .search-wrap i { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: var(--text-light); font-size: 0.8rem; }
+    .search-wrap input { padding: 0.5rem 0.8rem 0.5rem 2.1rem; border-radius: 999px; border: 1.5px solid var(--border); background: var(--surface-alt); font-size: 0.8rem; font-family: inherit; color: var(--text); min-width: 180px; }
+    .search-wrap input:focus { outline: none; border-color: var(--primary); background: #fff; }
+    .pill-btn { padding: 0.5rem 0.85rem; border-radius: 999px; font-size: 0.78rem; font-weight: 700; border: 1.5px solid var(--border); background: var(--surface-alt); color: var(--text-muted); display: flex; align-items: center; gap: 6px; transition: var(--transition); }
+    .pill-btn:hover { border-color: var(--primary); color: var(--primary); }
+
+    .table-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); box-shadow: var(--shadow-sm); overflow: hidden; }
+    .table-scroll { overflow-x: auto; }
+    table.asset-table { width: 100%; border-collapse: collapse; min-width: 1000px; }
+    .asset-table th { text-align: left; font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.4px; color: var(--text-light); font-weight: 700; padding: 0.75rem 1.1rem; background: var(--surface-alt); border-bottom: 1px solid var(--border); white-space: nowrap; }
+    .asset-table td { padding: 0.7rem 1.1rem; border-bottom: 1px solid var(--border); font-size: 0.84rem; vertical-align: middle; }
+    .asset-table tbody tr:hover { background: var(--surface-alt); cursor: pointer; }
+    .asset-table tbody tr:last-child td { border-bottom: none; }
+    .ref-cell { font-family: 'Inter', monospace; font-weight: 700; color: var(--primary); white-space: nowrap; }
+    .thumb-cell { width: 46px; height: 46px; border-radius: 8px; object-fit: cover; background: var(--surface-alt); border: 1px solid var(--border); }
+    .thumb-placeholder { width: 46px; height: 46px; border-radius: 8px; background: var(--surface-alt); border: 1px solid var(--border); display: flex; align-items: center; justify-content: center; color: var(--text-light); font-size: 0.9rem; }
+    .name-cell strong { display: block; }
+    .name-cell span { display: block; font-size: 0.74rem; color: var(--text-light); max-width: 220px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .empty-state { text-align: center; color: var(--text-light); padding: 2.4rem 1rem; font-size: 0.9rem; }
+    .action-cell { display: flex; gap: 6px; }
+
+    .badge { display: inline-flex; align-items: center; gap: 5px; padding: 3px 11px; border-radius: 20px; font-size: 0.7rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.3px; white-space: nowrap; }
+    .badge.type-Land { background: var(--success-bg); color: var(--success); }
+    .badge.type-Building { background: var(--info-bg); color: var(--info); }
+    .badge.type-Other { background: var(--purple-bg); color: var(--purple); }
+    .badge.pos-Lease, .badge.pos-Rent { background: var(--gold-pale); color: #a88520; }
+    .badge.pos-Not-in-Use { background: var(--danger-bg); color: var(--danger); }
+    .badge.pos-MC-Usage { background: var(--info-bg); color: var(--info); }
+    .badge.pos-Under-Construction { background: var(--warning-bg); color: var(--warning); }
+    .badge.pos-Encroached { background: var(--danger-bg); color: var(--danger); }
+    .badge.pos-Other { background: var(--purple-bg); color: var(--purple); }
+
+    .icon-btn { width: 32px; height: 32px; border-radius: 8px; border: 1px solid var(--border); background: var(--surface-alt); color: var(--text-muted); display: flex; align-items: center; justify-content: center; transition: var(--transition); font-size: 0.8rem; }
+    .icon-btn:hover { transform: translateY(-1px); box-shadow: var(--shadow-sm); }
+    .icon-btn.view:hover { color: var(--primary); border-color: var(--primary); }
+    .icon-btn.edit:hover { color: var(--info); border-color: rgba(41,128,185,0.3); background: var(--info-bg); }
+    .icon-btn.del:hover { color: var(--danger); border-color: rgba(192,57,43,0.3); background: var(--danger-bg); }
+
+    /* Modals */
+    .modal-overlay { position: fixed; inset: 0; background: rgba(15,31,64,0.55); display: none; align-items: center; justify-content: center; z-index: 3000; padding: 20px; }
+    .modal-overlay.active { display: flex; }
+    .modal-box { background: var(--surface); border-radius: var(--radius-lg); width: 100%; max-width: 620px; max-height: 92vh; overflow-y: auto; box-shadow: var(--shadow-lg); padding: 1.7rem; position: relative; }
+    .modal-box.small { max-width: 400px; text-align: center; }
+    .modal-close { position: absolute; top: 14px; right: 14px; width: 32px; height: 32px; border-radius: 50%; border: none; background: var(--surface-alt); color: var(--text-muted); display: flex; align-items: center; justify-content: center; z-index: 2; }
+    .modal-title-row { font-family: 'Playfair Display', serif; font-size: 1.15rem; color: var(--primary); font-weight: 700; margin-bottom: 4px; display: flex; align-items: center; gap: 8px; }
+    .modal-title-row i { color: var(--gold); }
+    .modal-sub-row { font-size: 0.8rem; color: var(--text-muted); margin-bottom: 1.2rem; }
+
+    .detail-photo { width: 100%; max-height: 220px; object-fit: cover; border-radius: var(--radius); margin-bottom: 1rem; border: 1px solid var(--border); }
+    .detail-section-label { font-size: 0.72rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.5px; color: var(--gold); margin: 1.2rem 0 0.6rem; padding-top: 1rem; border-top: 1px dashed var(--border); }
+    .detail-section-label:first-of-type { border-top: none; padding-top: 0; margin-top: 0; }
+    .detail-grid { display: grid; grid-template-columns: 140px 1fr; gap: 0.5rem 1rem; font-size: 0.85rem; }
+    .detail-label { font-weight: 600; color: var(--text-muted); }
+    .detail-value { color: var(--text); word-break: break-word; }
+    .map-link { display: inline-flex; align-items: center; gap: 6px; font-size: 0.8rem; font-weight: 700; color: var(--info); text-decoration: none; margin-top: 6px; }
+    .map-frame { width: 100%; height: 200px; border: 1px solid var(--border); border-radius: var(--radius-sm); margin-top: 8px; }
+
+    .mini-table { width: 100%; border-collapse: collapse; font-size: 0.82rem; margin-top: 6px; }
+    .mini-table th { text-align: left; font-size: 0.68rem; text-transform: uppercase; color: var(--text-light); padding: 5px 6px; border-bottom: 1px solid var(--border); }
+    .mini-table td { padding: 6px; border-bottom: 1px solid var(--border); }
+    .mini-table tbody tr:last-child td { border-bottom: none; }
+    .mini-form { display: flex; gap: 6px; margin-top: 8px; flex-wrap: wrap; align-items: flex-end; }
+    .mini-form .form-field { margin-bottom: 0; flex: 1; min-width: 90px; }
+    .mini-form button { padding: 0.58rem 0.9rem; border-radius: var(--radius-sm); border: none; background: var(--primary); color: #fff; font-weight: 700; font-size: 0.8rem; }
+    .mini-del { width: 24px; height: 24px; border-radius: 6px; border: 1px solid var(--border); background: var(--surface-alt); color: var(--text-muted); font-size: 0.68rem; }
+    .mini-del:hover { color: var(--danger); border-color: var(--danger); }
+
+    .position-update-form { display: flex; gap: 6px; margin-top: 8px; flex-wrap: wrap; align-items: flex-end; }
+    .position-update-form .form-field { margin-bottom: 0; }
+    .position-update-form select { min-width: 140px; }
+    .position-update-form input { min-width: 140px; }
+    .position-update-form button { padding: 0.58rem 0.9rem; border-radius: var(--radius-sm); border: none; background: var(--primary); color: #fff; font-weight: 700; font-size: 0.8rem; }
+
+    .timeline { list-style: none; display: flex; flex-direction: column; gap: 0; max-height: 160px; overflow-y: auto; margin-top: 0.6rem; }
+    .timeline li { position: relative; padding: 0 0 0.8rem 20px; border-left: 2px solid var(--border); }
+    .timeline li:last-child { border-left-color: transparent; padding-bottom: 0; }
+    .timeline li::before { content: ''; position: absolute; left: -6px; top: 2px; width: 9px; height: 9px; border-radius: 50%; background: var(--primary); border: 2px solid #fff; box-shadow: 0 0 0 1px var(--border); }
+    .timeline .t-status { font-weight: 700; color: var(--text); font-size: 0.82rem; }
+    .timeline .t-note { font-size: 0.76rem; color: var(--text-muted); margin-top: 2px; }
+    .timeline .t-time { font-size: 0.72rem; color: var(--text-light); margin-top: 1px; }
+
+    .modal-actions { display: flex; gap: 10px; margin-top: 1.3rem; flex-wrap: wrap; }
+    .btn-modal { flex: 1; min-width: 120px; padding: 0.7rem; border-radius: var(--radius-sm); font-weight: 700; font-size: 0.83rem; border: none; display: flex; align-items: center; justify-content: center; gap: 7px; }
+    .btn-modal.primary { background: var(--primary); color: #fff; }
+    .btn-modal.primary:hover { background: var(--primary-light); }
+    .btn-modal.danger { background: var(--danger); color: #fff; }
+    .btn-modal.danger:hover { background: #a53024; }
+    .btn-modal.ghost { background: var(--surface-alt); color: var(--text); border: 1.5px solid var(--border); }
+
+    .warn-icon { font-size: 2rem; color: var(--warning); margin-bottom: 10px; }
+    .modal-box.small h3 { font-family: 'Playfair Display', serif; color: var(--primary); margin-bottom: 6px; }
+    .modal-box.small p { color: var(--text-muted); font-size: 0.87rem; margin-bottom: 1.2rem; }
+
+    .toast-container { position: fixed; top: 20px; right: 20px; z-index: 4000; display: flex; flex-direction: column; gap: 8px; }
+    .toast { padding: 0.8rem 1.2rem; border-radius: var(--radius-sm); font-size: 0.84rem; font-weight: 600; display: flex; align-items: center; gap: 8px; box-shadow: var(--shadow-md); animation: toastIn 0.3s ease-out; max-width: 360px; }
+    .toast.success { background: #d4edda; color: #155724; border: 1px solid #c3e6cb; }
+    .toast.info { background: #d1ecf1; color: #0c5460; border: 1px solid #bee5eb; }
+    @keyframes toastIn { from { opacity: 0; transform: translateX(40px); } to { opacity: 1; transform: translateX(0); } }
+    @keyframes toastOut { from { opacity: 1; transform: translateX(0); } to { opacity: 0; transform: translateX(40px); } }
+
+    @media (max-width: 1180px) {
+        .kpi-row { grid-template-columns: repeat(2, 1fr); }
+        .panel-row { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 980px) {
+        .shell { flex-direction: column; }
+        .form-sidebar { width: 100%; position: static; max-height: none; }
+        .shell.sidebar-collapsed .form-sidebar { width: 100%; height: 0; padding: 0; }
+    }
+    @media (max-width: 560px) {
+        .kpi-row { grid-template-columns: 1fr; }
+        .form-row-2 { grid-template-columns: 1fr; }
+    }
+</style>
+</head>
+<body>
+<div id="bmc-portal-bar" style="background:#0f1f40;color:#fff;padding:9px 18px;font-family:Inter,Arial,sans-serif;font-size:0.82rem;display:flex;align-items:center;justify-content:space-between;gap:12px;position:relative;z-index:500;">
+  <a href="../../dashboard.html" style="color:#e8bf45;text-decoration:none;font-weight:600;display:flex;align-items:center;gap:6px;">&larr; Back to Staff Dashboard</a>
+  <span id="bmc-portal-user" style="opacity:0.85;"></span>
+</div>
+<script>document.addEventListener("DOMContentLoaded",function(){try{var s=JSON.parse(sessionStorage.getItem("bmc_staff_session")||"null");var el=document.getElementById("bmc-portal-user");if(s&&el)el.textContent=s.username+" · "+s.role+" · Batticaloa MC Staff Portal";}catch(e){}});</script>
+
+<div class="toast-container" id="toastContainer"></div>
+
+<div class="topbar">
+    <span><i class="fas fa-map-marker-alt"></i> Batticaloa Municipal Council &mdash; Staff Portal</span>
+    <span><i class="fas fa-clock"></i> <span id="datetime">--</span></span>
+</div>
+
+<div class="header-container">
+    <div class="logo-container">
+        <div class="logo"><img src="https://batticaloa.mc.gov.lk/wp-content/uploads/2025/01/cropped-logo-1-150x150.png" alt="MC Logo" onerror="this.parentElement.textContent='BMC'"></div>
+        <div class="council-name">
+            Asset Management
+            <span>Council Land, Building &amp; Property Register</span>
+        </div>
+    </div>
+    <div class="header-right">
+        <button class="tool-btn" id="btnToggleSidebar" title="Toggle Sidebar"><i class="fas fa-bars"></i></button>
+        <a href="../../dashboard.html" class="home-button"><i class="fas fa-home"></i> Home</a>
+    </div>
+</div>
+
+<div class="shell" id="shell">
+
+    <!-- Sidebar: Add / Edit Asset -->
+    <aside class="form-sidebar" id="formSidebar">
+        <div class="form-sidebar-title"><i class="fas fa-building-columns"></i> Register Asset</div>
+
+        <div class="edit-banner" id="editBanner"><i class="fas fa-pen"></i> <span>Editing an existing asset</span></div>
+
+        <form id="assetForm">
+            <input type="hidden" id="assetId">
+
+            <div class="form-section-label"><i class="fas fa-tag"></i> Basic Info</div>
+            <div class="form-field">
+                <label for="a-type">Asset Type *</label>
+                <select id="a-type" required>
+                    <option value="Land">Land</option>
+                    <option value="Building">Building</option>
+                    <option value="Other">Other</option>
+                </select>
+            </div>
+            <div class="form-field">
+                <label for="a-name">Asset Name / Description *</label>
+                <input type="text" id="a-name" placeholder="e.g., Vacant land, Trinco Road" required>
+            </div>
+
+            <div class="form-section-label"><i class="fas fa-file-contract"></i> Ownership Documents</div>
+            <div class="form-row-2">
+                <div class="form-field"><label for="a-deed">Deed No.</label><input type="text" id="a-deed" placeholder="Deed No."></div>
+                <div class="form-field"><label for="a-deedDate">Deed Date</label><input type="date" id="a-deedDate"></div>
+            </div>
+            <div class="form-row-2">
+                <div class="form-field"><label for="a-vesting">Vesting Order No.</label><input type="text" id="a-vesting" placeholder="Vesting Order No."></div>
+                <div class="form-field"><label for="a-vestingDate">Order Date</label><input type="date" id="a-vestingDate"></div>
+            </div>
+            <div class="form-row-2">
+                <div class="form-field"><label for="a-survey">Survey Plan No.</label><input type="text" id="a-survey" placeholder="Survey Plan No."></div>
+                <div class="form-field"><label for="a-surveyDate">Plan Date</label><input type="date" id="a-surveyDate"></div>
+            </div>
+            <div class="form-row-2">
+                <div class="form-field"><label for="a-bplan">Building Plan No.</label><input type="text" id="a-bplan" placeholder="Building Plan No."></div>
+                <div class="form-field"><label for="a-bplanDate">Plan Date</label><input type="date" id="a-bplanDate"></div>
+            </div>
+
+            <div class="form-section-label"><i class="fas fa-map-location-dot"></i> Location</div>
+            <div class="form-field">
+                <label for="a-locDesc">Address / Landmark</label>
+                <input type="text" id="a-locDesc" placeholder="e.g., Near Kallady Bridge">
+            </div>
+            <div class="form-row-2">
+                <div class="form-field"><label for="a-lat">Latitude</label><input type="number" id="a-lat" step="any" placeholder="7.7167"></div>
+                <div class="form-field"><label for="a-lng">Longitude</label><input type="number" id="a-lng" step="any" placeholder="81.7000"></div>
+            </div>
+            <div class="hint" style="font-size:0.7rem;color:var(--text-light);margin:-4px 0 10px;">Tip: right-click a spot on Google Maps and copy the coordinates.</div>
+
+            <div class="form-section-label"><i class="fas fa-camera"></i> Photo</div>
+            <div class="form-field">
+                <div class="photo-drop" id="photoDrop">
+                    <img id="photoPreview" style="display:none;">
+                    <div class="ph-hint" id="photoHint"><i class="fas fa-image"></i>Click to upload a photo</div>
+                </div>
+                <input type="file" id="a-photo" accept="image/*" style="display:none;">
+            </div>
+
+            <div class="form-section-label"><i class="fas fa-sack-dollar"></i> Valuation</div>
+            <div class="form-row-2">
+                <div class="form-field"><label for="a-valYear">Year *</label><input type="number" id="a-valYear" min="1950" max="2100" placeholder="2026" required></div>
+                <div class="form-field"><label for="a-valAmount">Value (Rs.) *</label><input type="number" id="a-valAmount" min="0" step="0.01" placeholder="0.00" required></div>
+            </div>
+            <div class="hint" style="font-size:0.7rem;color:var(--text-light);margin:-4px 0 10px;">More valuations can be added later from the asset's detail view.</div>
+
+            <div class="form-section-label"><i class="fas fa-map-pin"></i> Current Position</div>
+            <div class="form-field">
+                <label for="a-position">Status *</label>
+                <select id="a-position" required>
+                    <option value="Lease">Lease</option>
+                    <option value="Rent">Rent</option>
+                    <option value="Not in Use">Not in Use</option>
+                    <option value="MC Usage">MC Usage</option>
+                    <option value="Under Construction">Under Construction</option>
+                    <option value="Encroached">Encroached</option>
+                    <option value="Other">Other</option>
+                </select>
+            </div>
+            <div class="form-field">
+                <label for="a-positionNote">Position Notes</label>
+                <textarea id="a-positionNote" placeholder="e.g., tenant name, monthly rent, lease period"></textarea>
+            </div>
+
+            <div class="form-actions">
+                <button type="submit" class="btn primary" id="btnSubmit"><i class="fas fa-check"></i> Register Asset</button>
+                <button type="reset" class="btn ghost" id="btnClear"><i class="fas fa-rotate-left"></i> Clear</button>
+            </div>
+        </form>
+    </aside>
+
+    <!-- Main area -->
+    <main class="main-area">
+
+        <div class="kpi-row">
+            <div class="kpi-card c1"><div class="kpi-icon"><i class="fas fa-building-columns"></i></div><div><div class="kpi-value" id="kpiTotal">0</div><div class="kpi-label">Total Assets</div></div></div>
+            <div class="kpi-card c2"><div class="kpi-icon"><i class="fas fa-hand-holding-dollar"></i></div><div><div class="kpi-value" id="kpiRevenue">0</div><div class="kpi-label">On Lease / Rent</div></div></div>
+            <div class="kpi-card c3"><div class="kpi-icon"><i class="fas fa-ban"></i></div><div><div class="kpi-value" id="kpiIdle">0</div><div class="kpi-label">Not in Use</div></div></div>
+            <div class="kpi-card c4"><div class="kpi-icon"><i class="fas fa-coins"></i></div><div><div class="kpi-value" id="kpiValuation" style="font-size:1.15rem;">Rs. 0</div><div class="kpi-label">Total Latest Valuation</div></div></div>
+        </div>
+
+        <div class="panel-row">
+            <div class="panel">
+                <div class="panel-header"><div class="panel-title"><i class="fas fa-chart-pie"></i> Assets by Type</div></div>
+                <div class="chart-wrap"><canvas id="typeChart"></canvas></div>
+            </div>
+            <div class="panel">
+                <div class="panel-header"><div class="panel-title"><i class="fas fa-chart-bar"></i> Assets by Current Position</div></div>
+                <div class="chart-wrap"><canvas id="positionChart"></canvas></div>
+            </div>
+        </div>
+
+        <div class="records-toolbar">
+            <div>
+                <span class="records-title"><i class="fas fa-list"></i> Asset Register</span>
+                <span class="records-meta" id="recordsMeta"></span>
+            </div>
+            <div class="toolbar-btns">
+                <div class="search-wrap"><i class="fas fa-search"></i><input type="text" id="searchInput" placeholder="Search name, ref no, location"></div>
+                <select class="toolbar-select" id="typeFilter"><option value="all">All Types</option></select>
+                <select class="toolbar-select" id="positionFilter"><option value="all">All Positions</option></select>
+                <button class="pill-btn" id="btnResetFilters"><i class="fas fa-rotate-left"></i> Reset</button>
+                <button class="pill-btn" id="btnExport"><i class="fas fa-download"></i> Get Asset Report</button>
+            </div>
+        </div>
+
+        <div class="table-card">
+            <div class="table-scroll">
+                <table class="asset-table">
+                    <thead>
+                        <tr>
+                            <th></th>
+                            <th>Ref No.</th>
+                            <th>Type</th>
+                            <th>Name / Location</th>
+                            <th>Current Position</th>
+                            <th>Latest Valuation</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tableBody"></tbody>
+                </table>
+            </div>
+        </div>
+    </main>
+</div>
+
+<!-- Detail modal -->
+<div class="modal-overlay" id="modalDetail">
+    <div class="modal-box">
+        <button class="modal-close" id="detailClose">&times;</button>
+        <img class="detail-photo" id="detailPhoto" style="display:none;">
+        <div class="modal-title-row"><i class="fas fa-building-columns"></i> <span id="detailRef">&mdash;</span></div>
+        <div class="modal-sub-row" id="detailName">&mdash;</div>
+
+        <div class="detail-section-label">Ownership Documents</div>
+        <div class="detail-grid" id="detailOwnership"></div>
+
+        <div class="detail-section-label">Location</div>
+        <div class="detail-grid" id="detailLocation"></div>
+        <a class="map-link" id="detailMapLink" href="#" target="_blank" style="display:none;"><i class="fas fa-map-location-dot"></i> Open in Google Maps</a>
+        <iframe class="map-frame" id="detailMapFrame" style="display:none;" loading="lazy"></iframe>
+
+        <div class="detail-section-label">Valuation History</div>
+        <table class="mini-table" id="valuationTable"></table>
+        <div class="mini-form">
+            <div class="form-field"><label>Year</label><input type="number" id="v-year" min="1950" max="2100"></div>
+            <div class="form-field"><label>Value (Rs.)</label><input type="number" id="v-amount" min="0" step="0.01"></div>
+            <div class="form-field" style="flex:1.4;"><label>Note</label><input type="text" id="v-note" placeholder="optional"></div>
+            <button type="button" id="btnAddValuation"><i class="fas fa-plus"></i> Add</button>
+        </div>
+
+        <div class="detail-section-label">Current Position</div>
+        <div class="detail-grid">
+            <div class="detail-label">Status</div><div class="detail-value" id="detailPosition">&mdash;</div>
+            <div class="detail-label">Notes</div><div class="detail-value" id="detailPositionNote">&mdash;</div>
+        </div>
+        <div class="position-update-form">
+            <div class="form-field">
+                <label>Update Status</label>
+                <select id="pos-new">
+                    <option value="Lease">Lease</option>
+                    <option value="Rent">Rent</option>
+                    <option value="Not in Use">Not in Use</option>
+                    <option value="MC Usage">MC Usage</option>
+                    <option value="Under Construction">Under Construction</option>
+                    <option value="Encroached">Encroached</option>
+                    <option value="Other">Other</option>
+                </select>
+            </div>
+            <div class="form-field"><label>Note</label><input type="text" id="pos-note" placeholder="optional"></div>
+            <button type="button" id="btnUpdatePosition"><i class="fas fa-check"></i> Update</button>
+        </div>
+        <ul class="timeline" id="positionTimeline"></ul>
+
+        <div class="modal-actions">
+            <button class="btn-modal primary" id="btnEditFromDetail"><i class="fas fa-pen"></i> Edit Asset</button>
+            <button class="btn-modal ghost" id="btnDeleteFromDetail" style="color:var(--danger);"><i class="fas fa-trash"></i> Delete</button>
+        </div>
+    </div>
+</div>
+
+<!-- Delete confirm modal -->
+<div class="modal-overlay" id="modalDelete">
+    <div class="modal-box small">
+        <i class="fas fa-triangle-exclamation warn-icon"></i>
+        <h3>Confirm Deletion</h3>
+        <p>This asset record — including its valuation and position history — will be permanently removed.</p>
+        <div class="modal-actions">
+            <button class="btn-modal ghost" id="delCancel">Cancel</button>
+            <button class="btn-modal danger" id="delConfirm">Yes, Delete</button>
+        </div>
+    </div>
+</div>
+
+<script src="../../assets/session.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Now Serving - Batticaloa Municipal Council</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Playfair+Display:wght@700;800&display=swap" rel="stylesheet">
+<style>
+    :root {
+        --primary: #1a2e5a;
+        --primary-dark: #0a1730;
+        --gold: #c9a227;
+        --gold-light: #e8bf45;
+        --surface: #ffffff;
+        --text-light: rgba(255,255,255,0.65);
+        --radius-lg: 18px;
+        --shadow: 0 10px 30px rgba(0,0,0,0.35);
+    }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    html, body { height: 100%; }
+    body {
+        font-family: 'Inter', sans-serif; color: #fff; min-height: 100vh;
+        background: radial-gradient(circle at 20% 0%, #1e3568 0%, var(--primary-dark) 60%);
+        overflow-x: hidden;
+    }
+
+    .topbar {
+        display: flex; align-items: center; justify-content: space-between;
+        padding: 1.6rem 3rem; border-bottom: 3px solid var(--gold);
+        background: rgba(0,0,0,0.18);
+    }
+    .brand { display: flex; align-items: center; gap: 22px; }
+    .logo { height: 80px; width: 80px; border-radius: 50%; background: #fff; padding: 5px; box-shadow: 0 0 0 3px var(--gold); display: flex; align-items: center; justify-content: center; overflow: hidden; flex-shrink: 0; }
+    .logo img { width: 100%; height: 100%; object-fit: cover; }
+    .brand-text { font-family: 'Playfair Display', serif; font-weight: 800; font-size: 2.2rem; line-height: 1.25; }
+    .brand-text span { display: block; font-family: 'Inter', sans-serif; font-weight: 500; font-size: 1.15rem; letter-spacing: 1px; text-transform: uppercase; color: var(--gold-light); }
+    .clock-wrap { text-align: right; }
+    .clock { font-family: 'Playfair Display', serif; font-size: 2.6rem; font-weight: 800; }
+    .date { font-size: 1.25rem; color: var(--text-light); }
+
+    /* Fixed 3-across / 2-down grid — this board always shows exactly the 6
+       BRANCHES from assets/branches-data.js, so a fixed column count (not
+       auto-fit) keeps the layout as 2 rows of 3 on a large display instead
+       of re-wrapping. Sized up generally for a 43" TV viewed from across a
+       waiting room, not a monitor at arm's length. */
+    .board { padding: 40px 3rem 56px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 36px; }
+
+    .branch-card {
+        background: var(--surface); color: var(--primary); border-radius: var(--radius-lg);
+        box-shadow: var(--shadow); overflow: hidden; display: flex; flex-direction: column;
+    }
+    .bc-header {
+        background: var(--branch-color, var(--primary)); color: #fff;
+        padding: 1.5rem 2rem; display: flex; align-items: center; justify-content: space-between;
+    }
+    .bc-name { font-weight: 800; font-size: 1.8rem; }
+    .bc-counter { font-size: 1.15rem; opacity: 0.85; font-weight: 600; }
+    .bc-code { font-family: 'Inter', monospace; font-size: 1.1rem; background: rgba(255,255,255,0.22); padding: 5px 16px; border-radius: 999px; font-weight: 800; letter-spacing: 1px; }
+
+    .bc-body { padding: 2rem 2rem 2.2rem; text-align: center; }
+    .bc-serving-label { font-size: 1.1rem; text-transform: uppercase; letter-spacing: 2px; color: #8a96ab; font-weight: 800; margin-bottom: 10px; }
+    .bc-serving-number { font-family: 'Inter', monospace; font-size: 6.5rem; font-weight: 800; color: var(--branch-color, var(--primary)); line-height: 1.1; }
+    .bc-serving-number.empty { font-size: 2.1rem; color: #b7bfcc; font-family: 'Inter', sans-serif; font-weight: 600; }
+
+    .bc-next-row { display: flex; align-items: center; justify-content: center; gap: 10px; margin-top: 20px; font-size: 1.5rem; color: #5a6a85; }
+    .bc-next-row strong { font-family: 'Inter', monospace; color: var(--primary); font-size: 1.7rem; }
+
+    .bc-progress-wrap { margin-top: 24px; }
+    .bc-progress-track { height: 14px; border-radius: 8px; background: #eef1f6; overflow: hidden; }
+    .bc-progress-fill { height: 100%; border-radius: 8px; background: var(--branch-color, var(--primary)); transition: width 0.4s ease; }
+    .bc-progress-text { font-size: 1.15rem; color: #8a96ab; margin-top: 10px; font-weight: 600; }
+
+    footer { text-align: center; padding: 1.4rem; color: var(--text-light); font-size: 1.1rem; }
+    footer strong { color: var(--gold-light); }
+
+    /* This board is built for a large fixed TV, not a phone/tablet — the
+       3-column grid only relaxes down to fewer columns if the display is
+       narrower than a real TV would ever be, as a safety net rather than
+       the normal case. */
+    @media (max-width: 1400px) { .board { grid-template-columns: repeat(2, 1fr); } }
+    @media (max-width: 780px) {
+        .board { grid-template-columns: 1fr; }
+        .clock { font-size: 1.3rem; }
+        .bc-serving-number { font-size: 3.5rem; }
+    }
+
+    /* ── Sound unlock prompt (Amazon Silk / Fire TV) ──────────────────────
+       Fire TV has no mouse/touch, only a D-pad remote — the "OK" button
+       sends a normal keydown, but nothing on this page ever gets a click
+       or tap by accident the way a phone/desktop might. Browsers generally
+       require *some* real user gesture before letting a page make sound,
+       so this one-time full-screen prompt exists purely to reliably get
+       that gesture during setup — whoever plugs in the Fire TV Stick
+       presses OK once, and it never shows again for the rest of the
+       session. */
+    .sound-unlock-overlay {
+        position: fixed; inset: 0; z-index: 999;
+        background: rgba(10,23,48,0.94);
+        display: flex; align-items: center; justify-content: center;
+        text-align: center; padding: 2rem;
+    }
+    .sound-unlock-overlay.hidden { display: none; }
+    .sound-unlock-box i { font-size: 3.4rem; color: var(--gold); margin-bottom: 20px; display: block; }
+    .sound-unlock-title { font-family: 'Playfair Display', serif; font-size: 1.9rem; font-weight: 800; margin-bottom: 10px; }
+    .sound-unlock-sub { font-size: 1.15rem; color: var(--text-light); max-width: 640px; margin: 0 auto; }
+    .sound-unlock-kbd {
+        display: inline-block; margin-top: 22px; padding: 0.6rem 1.4rem;
+        border: 2px solid var(--gold); border-radius: 999px; color: var(--gold-light);
+        font-weight: 700; letter-spacing: 0.5px; animation: pulseKbd 1.6s ease-in-out infinite;
+    }
+    @keyframes pulseKbd { 0%, 100% { opacity: 0.6; } 50% { opacity: 1; } }
+
+    /* Small, unobtrusive diagnostic badge — lets whoever is setting up the
+       TV confirm (without a keyboard/devtools on a Fire TV) whether a real
+       voice engine was found or the board fell back to a plain chime. */
+    .sound-status {
+        position: fixed; right: 16px; bottom: 10px; z-index: 50;
+        display: flex; align-items: center; gap: 6px;
+        font-size: 0.85rem; color: rgba(255,255,255,0.4);
+    }
+</style>
+</head>
+<body>
+
+<div class="topbar">
+    <div class="brand">
+        <div class="logo"><img src="https://batticaloa.mc.gov.lk/wp-content/uploads/2025/01/cropped-logo-1-150x150.png" alt="MC Logo" onerror="this.parentElement.textContent='BMC'"></div>
+        <div class="brand-text">
+            Batticaloa Municipal Council
+            <span>Now Serving &mdash; Live Queue Board</span>
+        </div>
+    </div>
+    <div class="clock-wrap">
+        <div class="clock" id="clock">--:--</div>
+        <div class="date" id="dateLabel">&mdash;</div>
+    </div>
+</div>
+
+<div class="board" id="board"></div>
+
+<footer>
+    <strong>Batticaloa Municipal Council</strong> &mdash; please wait for your number to be called at the counter shown above.
+</footer>
+
+<!-- Shown once on load (Fire TV / Amazon Silk has no mouse or touch, so a
+     D-pad "OK" press is the only real user gesture this page can ever get)
+     — dismissed and never shown again for the rest of the session as soon
+     as any key/click/tap arrives. See the JS below. -->
+<div class="sound-unlock-overlay hidden" id="soundUnlockOverlay">
+    <div class="sound-unlock-box">
+        <i class="fas fa-volume-high"></i>
+        <div class="sound-unlock-title">Press OK on the remote to enable sound</div>
+        <div class="sound-unlock-sub">This TV board announces every new "Now Serving" call out loud. Most TV browsers (including Amazon Silk on Fire TV) need one button press before a web page is allowed to make sound.</div>
+        <div class="sound-unlock-kbd"><i class="fas fa-circle-dot"></i> Press any button to continue</div>
+    </div>
+</div>
+
+<div class="sound-status" id="soundStatus"></div>
+
+<script src="assets/branches-data.js"></script>
+<script>
+    // BRANCHES comes from assets/branches-data.js (loaded above) — the
+    // single source of truth for the council's branch directory, shared
+    // with the Token Dashboard and Counter Console.
+    //
+    // This is a public, unauthenticated waiting-room TV board (no staff
+    // login), so it reads staff_backend/api/tokens_board.php — a deliberately
+    // narrow, session-free endpoint (today's tokens, no citizen name/NIC/
+    // phone) — rather than tokens_list.php, which requires a staff session
+    // and returns full citizen detail.
+    const TOKENS_BOARD_API = '../staff_backend/api/tokens_board.php';
+    let TOKENS = [];
+
+    async function refreshTokens() {
+        try {
+            const response = await fetch(TOKENS_BOARD_API, { credentials: 'same-origin' });
+            const result = await response.json().catch(() => null);
+            if (response.ok && result && result.ok) TOKENS = result.data;
+        } catch (e) {
+            // Board keeps showing the last good data on a transient network hiccup.
+        }
+    }
+    function loadTokens() { return TOKENS; }
+    function escapeHtml(str) {
+        const div = document.createElement('div');
+        div.textContent = str == null ? '' : str;
+        return div.innerHTML;
+    }
+    function todayISO() {
+        const d = new Date();
+        return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    }
+
+    /* ---------------------------------------------------------------
+       Voice announcements — two voices, one after another, whenever a
+       branch's Now Serving token changes:
+         1. Branch name — male voice   (e.g. "Public Health")
+         2. Token number — female voice ("Token number 1, please proceed
+            to Counter 3.")
+       Uses the browser's built-in Web Speech API (no external service or
+       API key needed). There's no reliable cross-browser "gender" field
+       on SpeechSynthesisVoice, so each is picked by matching the voice
+       names Chrome/Edge/Windows/macOS actually ship; if none match, a
+       pitch offset (lower for male, higher for female) still keeps the
+       two announcements distinguishable even on a single default voice.
+       This is a public TV board with no login to configure per-viewer,
+       so the picks just run once for whoever's browser is showing it.
+       --------------------------------------------------------------- */
+    /* ---------------------------------------------------------------
+       Amazon Silk / Fire TV Stick compatibility
+       ---------------------------------------------------------------
+       Fire TV's Silk browser very often has NO text-to-speech voice
+       engine registered at all — Fire OS only installs one once the
+       system accessibility "Screen Reader" (VoiceView) has been turned
+       on at least once. In that state, window.speechSynthesis still
+       exists and .speak() runs without throwing, but produces total
+       silence, and getVoices() never returns anything ('voiceschanged'
+       never fires either — it has nothing to report). There's also a
+       well-known Chromium bug where speechSynthesis silently stops
+       speaking after roughly 15s idle unless kept alive with a
+       pause()/resume() tick, more noticeable on embedded/TV browsers
+       like Silk than on desktop Chrome. And Fire TV has no mouse or
+       touch — only a D-pad remote — so a page can go its entire life
+       without ever receiving the "real user gesture" some browsers
+       require before allowing sound at all.
+       The pieces below (a synthesized chime that needs no voice engine,
+       voice-detection polling instead of relying solely on the event, a
+       keep-alive tick, and a one-time on-screen "press OK" prompt to
+       reliably capture a real gesture) are all defensive work for that
+       environment specifically — none of them change anything on a
+       desktop/mobile browser where speech already just works.
+       --------------------------------------------------------------- */
+
+    // ── Chime — a plain synthesized two-note tone via Web Audio API.
+    // Needs no TTS voice engine at all, so it's the one thing guaranteed
+    // to make a sound even when this device has none installed. Played
+    // right before the spoken announcement (when a voice IS available),
+    // and it's the ONLY audible cue when one isn't.
+    let audioCtx = null;
+    function getAudioContext() {
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+        if (!Ctx) return null;
+        if (!audioCtx) audioCtx = new Ctx();
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        return audioCtx;
+    }
+    function playChime() {
+        const ctx = getAudioContext();
+        if (!ctx) return;
+        const now = ctx.currentTime;
+        [880, 1174.66].forEach((freq, i) => {
+            const start = now + i * 0.18;
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.type = 'sine';
+            osc.frequency.value = freq;
+            gain.gain.setValueAtTime(0, start);
+            gain.gain.linearRampToValueAtTime(0.35, start + 0.02);
+            gain.gain.linearRampToValueAtTime(0, start + 0.16);
+            osc.connect(gain).connect(ctx.destination);
+            osc.start(start);
+            osc.stop(start + 0.2);
+        });
+    }
+
+    let MALE_VOICE = null;
+    let FEMALE_VOICE = null;
+    let voicesEverFound = false;
+    function pickVoice(nameHints) {
+        if (!window.speechSynthesis) return null;
+        const voices = window.speechSynthesis.getVoices();
+        if (!voices.length) return null;
+        const english = voices.filter((v) => v.lang && v.lang.toLowerCase().startsWith('en'));
+        const pool = english.length ? english : voices;
+        return pool.find((v) => nameHints.some((hint) => v.name.toLowerCase().includes(hint))) || null;
+    }
+    function pickFemaleVoice() {
+        const FEMALE_NAME_HINTS = ['female', 'zira', 'susan', 'samantha', 'victoria', 'hazel', 'moira', 'tessa', 'karen', 'fiona', 'google uk english female'];
+        return pickVoice(FEMALE_NAME_HINTS) || (window.speechSynthesis && window.speechSynthesis.getVoices()[0]) || null;
+    }
+    function pickMaleVoice() {
+        const MALE_NAME_HINTS = ['male', 'david', 'mark', 'james', 'daniel', 'alex', 'fred', 'george', 'guy', 'ryan', 'google uk english male'];
+        return pickVoice(MALE_NAME_HINTS);
+    }
+    function updateSoundStatus() {
+        const el = document.getElementById('soundStatus');
+        if (!el) return;
+        if (!window.speechSynthesis) { el.innerHTML = '<i class="fas fa-volume-xmark"></i> No speech support — chime only'; return; }
+        el.innerHTML = voicesEverFound
+            ? '<i class="fas fa-volume-high"></i> Voice announcements ready'
+            : '<i class="fas fa-bell"></i> No voice engine found — chime only';
+    }
+    function refreshVoicePicks() {
+        FEMALE_VOICE = pickFemaleVoice();
+        MALE_VOICE = pickMaleVoice();
+        if (FEMALE_VOICE || MALE_VOICE) voicesEverFound = true;
+        updateSoundStatus();
+    }
+    if (window.speechSynthesis) {
+        refreshVoicePicks();
+        // Chrome loads its voice list asynchronously — the first call above
+        // often comes back empty, so re-pick once the real list arrives.
+        window.speechSynthesis.addEventListener('voiceschanged', refreshVoicePicks);
+
+        // Belt-and-braces: on Silk, 'voiceschanged' may simply never fire
+        // (there's no engine to report), so also poll for a while instead
+        // of only waiting on the event — stops once voices show up, or
+        // after ~15s if this device genuinely has none.
+        let voicePollTries = 0;
+        const voicePoll = setInterval(() => {
+            refreshVoicePicks();
+            voicePollTries++;
+            if (voicesEverFound || voicePollTries > 30) clearInterval(voicePoll);
+        }, 500);
+
+        // Known Chromium behavior: speechSynthesis can silently go idle
+        // and stop producing audio after ~15s with nothing spoken. A tiny
+        // pause()/resume() tick keeps the engine alive; it's a no-op when
+        // nothing is currently speaking, so this is safe to run always.
+        setInterval(() => {
+            window.speechSynthesis.pause();
+            window.speechSynthesis.resume();
+        }, 10000);
+    } else {
+        updateSoundStatus();
+    }
+
+    // Fire TV has no mouse/touch, only a D-pad remote (keydown) — the
+    // overlay below asks for one press so this always fires from a real
+    // gesture instead of hoping one happens by chance. Resumes both
+    // speechSynthesis and the AudioContext, plays a confirmation chime,
+    // and hides the overlay for the rest of the session.
+    function unlockSound() {
+        if (window.speechSynthesis) window.speechSynthesis.resume();
+        getAudioContext();
+        playChime();
+        document.getElementById('soundUnlockOverlay').classList.add('hidden');
+    }
+    document.getElementById('soundUnlockOverlay').classList.remove('hidden');
+    ['click', 'touchstart', 'keydown'].forEach((evt) => document.addEventListener(evt, unlockSound, { once: true }));
+
+    function announceToken(tokenId, branch) {
+        playChime(); // always audible, even with zero TTS voices installed
+        if (!window.speechSynthesis || !voicesEverFound) return; // no voice engine on this device — chime was the whole announcement
+        const seq = parseInt((tokenId.split('-')[1] || ''), 10);
+        const number = Number.isNaN(seq) ? tokenId : seq;
+
+        // 1. Branch name — male voice.
+        const branchUtter = new SpeechSynthesisUtterance(branch.name);
+        branchUtter.lang = 'en-US';
+        branchUtter.rate = 0.92;
+        branchUtter.pitch = 0.75; // pulls the default voice lower even when no distinct male voice is installed
+        if (MALE_VOICE) branchUtter.voice = MALE_VOICE;
+
+        // 2. Token number — female voice. speechSynthesis.speak() queues
+        // utterances FIFO, so calling this right after the branch one
+        // above keeps the two in spoken order (branch, then number) even
+        // when several branches change in the same 5s poll.
+        const tokenUtter = new SpeechSynthesisUtterance(`Token number ${number}, please proceed to ${branch.counter}.`);
+        tokenUtter.lang = 'en-US';
+        tokenUtter.rate = 0.92;
+        tokenUtter.pitch = 1.25; // pulls the default voice higher when no distinct female voice is installed
+        if (FEMALE_VOICE) tokenUtter.voice = FEMALE_VOICE;
+
+        // Give the chime ~350ms to finish before speech starts, so the two
+        // don't overlap.
+        setTimeout(() => {
+            window.speechSynthesis.speak(branchUtter);
+            window.speechSynthesis.speak(tokenUtter);
+        }, 350);
+    }
+
+    // branchCode -> last announced tokenId, so a change in who's "Now
+    // Serving" (a genuinely new call) triggers a fresh announcement.
+    // announceReady stays false through the very first render so loading/
+    // reloading this page doesn't re-announce whatever's already on screen.
+    let LAST_SERVING = {};
+    let announceReady = false;
+
+    function tickClock() {
+        const now = new Date();
+        document.getElementById('clock').textContent = now.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit', second: '2-digit', timeZone: 'Asia/Colombo' });
+        document.getElementById('dateLabel').textContent = now.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: 'Asia/Colombo' });
+    }
+
+    function render() {
+        const all = loadTokens();
+        const today = todayISO();
+        const board = document.getElementById('board');
+
+        board.innerHTML = Object.entries(BRANCHES).map(([code, b]) => {
+            const branchTokens = all.filter((t) => t.branchCode === code);
+            const todayTokens = branchTokens.filter((t) => t.createdAt.slice(0, 10) === today);
+            const serving = branchTokens.filter((t) => t.status === 'called').sort((a, c) => c.calledAt.localeCompare(a.calledAt))[0];
+            const waiting = branchTokens.filter((t) => t.status === 'waiting').sort((a, c) => a.createdAt.localeCompare(c.createdAt));
+            const servedToday = todayTokens.filter((t) => t.status === 'done').length;
+            const totalToday = todayTokens.length;
+            const pct = totalToday ? Math.round((servedToday / totalToday) * 100) : 0;
+
+            const servingId = serving ? serving.tokenId : null;
+            if (announceReady && servingId && LAST_SERVING[code] !== servingId) {
+                announceToken(servingId, b);
+            }
+            LAST_SERVING[code] = servingId;
+
+            return `
+                <div class="branch-card" style="--branch-color:${b.color};">
+                    <div class="bc-header">
+                        <div>
+                            <div class="bc-name">${escapeHtml(b.name)}</div>
+                            <div class="bc-counter">${escapeHtml(b.counter)}</div>
+                        </div>
+                        <span class="bc-code">${code}</span>
+                    </div>
+                    <div class="bc-body">
+                        <div class="bc-serving-label">Now Serving</div>
+                        <div class="bc-serving-number ${serving ? '' : 'empty'}">${serving ? escapeHtml(serving.tokenId) : 'Please Wait'}</div>
+                        <div class="bc-next-row"><i class="fas fa-arrow-right"></i> Next: <strong>${waiting[0] ? escapeHtml(waiting[0].tokenId) : '—'}</strong></div>
+                        <div class="bc-progress-wrap">
+                            <div class="bc-progress-track"><div class="bc-progress-fill" style="width:${pct}%;"></div></div>
+                            <div class="bc-progress-text">${servedToday} of ${totalToday} served today &middot; ${waiting.length} waiting</div>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }).join('');
+
+        announceReady = true;
+    }
+
+    tickClock();
+    setInterval(tickClock, 1000);
+    refreshTokens().then(render);
+    setInterval(() => { refreshTokens().then(render); }, 5000);
+</script>
+<script src="assets/tamil-typing.js"></script>
+</body>
+</html>

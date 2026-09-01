@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<script>(function(){try{var s=JSON.parse(sessionStorage.getItem("bmc_staff_session")||"null");if(!s||!s.username){window.location.href="../../index.html";}}catch(e){window.location.href="../../index.html";}})();</script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Board of Survey - Batticaloa Municipal Council</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+    :root {
+        --primary: #1a2e5a; --primary-dark: #0f1f40; --primary-light: #243d7a;
+        --gold: #c9a227; --gold-light: #e8bf45; --gold-pale: #fef9ec;
+        --success: #2e7d4f; --success-bg: rgba(46,125,79,0.08);
+        --danger: #c0392b; --danger-bg: rgba(192,57,43,0.08);
+        --warning: #e67e22; --warning-bg: rgba(230,126,34,0.08);
+        --info: #2980b9; --info-bg: rgba(41,128,185,0.08);
+        --purple: #6c4fa1; --purple-bg: rgba(108,79,161,0.08);
+        --bg: #f0f4f8; --surface: #ffffff; --surface-alt: #f7f9fc;
+        --border: #dde3ef; --text: #1a2e5a; --text-muted: #5a6a85; --text-light: #8a96ab;
+        --shadow-sm: 0 1px 3px rgba(26,46,90,0.08); --shadow: 0 4px 14px rgba(26,46,90,0.12);
+        --shadow-md: 0 8px 24px rgba(26,46,90,0.15); --shadow-lg: 0 16px 48px rgba(26,46,90,0.18);
+        --radius-sm: 6px; --radius: 10px; --radius-lg: 16px; --sidebar-w: 320px;
+        --transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: 'Inter', sans-serif; background: var(--bg); color: var(--text); line-height: 1.6; min-height: 100vh; }
+    a { color: inherit; }
+    button { font-family: inherit; cursor: pointer; }
+
+    .topbar { background: var(--primary-dark); color: rgba(255,255,255,0.75); font-size: 0.78rem; letter-spacing: 0.3px; padding: 0.45rem 1.6rem; display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap; }
+    .topbar i { color: var(--gold); margin-right: 4px; }
+    .header-container { background: var(--primary); box-shadow: var(--shadow); padding: 0.9rem 1.6rem; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; border-bottom: 3px solid var(--gold); }
+    .logo-container { display: flex; align-items: center; gap: 14px; }
+    .logo { height: 50px; width: 50px; object-fit: contain; border-radius: 50%; background: white; padding: 4px; box-shadow: 0 0 0 3px var(--gold); display: flex; align-items: center; justify-content: center; overflow: hidden; }
+    .logo img { width: 100%; height: 100%; object-fit: cover; }
+    .council-name { font-family: 'Playfair Display', serif; font-size: 1.15rem; font-weight: 700; color: #fff; line-height: 1.3; }
+    .council-name span { color: var(--gold-light); display: block; font-size: 0.78rem; font-family: 'Inter', sans-serif; font-weight: 400; letter-spacing: 0.5px; text-transform: uppercase; }
+    .header-right { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .home-button { padding: 0.5rem 1rem; background: var(--gold); border-radius: var(--radius-sm); font-weight: 600; font-size: 0.8rem; text-decoration: none; color: var(--primary-dark); display: flex; align-items: center; gap: 0.4rem; transition: var(--transition); border: none; }
+    .home-button:hover { background: var(--gold-light); transform: translateY(-1px); }
+    .tool-btn { padding: 0.5rem 0.85rem; background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.16); border-radius: var(--radius-sm); font-weight: 600; font-size: 0.8rem; color: #fff; display: flex; align-items: center; gap: 0.4rem; transition: var(--transition); }
+    .tool-btn:hover { background: rgba(255,255,255,0.16); }
+
+    .shell { display: flex; align-items: flex-start; gap: 22px; max-width: 1600px; margin: 0 auto; padding: 22px 22px 60px; }
+
+    .form-sidebar { width: var(--sidebar-w); flex-shrink: 0; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); box-shadow: var(--shadow-sm); padding: 1.3rem 1.4rem; transition: var(--transition); overflow: hidden; position: sticky; top: 22px; }
+    .shell.sidebar-collapsed .form-sidebar { width: 0; padding: 1.3rem 0; border: none; opacity: 0; pointer-events: none; }
+    .form-sidebar-title { font-family: 'Playfair Display', serif; font-size: 1.02rem; color: var(--primary); font-weight: 700; display: flex; align-items: center; gap: 8px; margin-bottom: 1.1rem; white-space: nowrap; }
+    .form-sidebar-title i { color: var(--gold); }
+    .form-field { margin-bottom: 0.9rem; }
+    .form-field label { display: block; font-size: 0.76rem; font-weight: 700; color: var(--text); margin-bottom: 5px; }
+    .form-field input[type="text"], .form-field input[type="date"], .form-field input[type="number"], .form-field select, .form-field textarea {
+        width: 100%; padding: 0.58rem 0.75rem; border-radius: var(--radius-sm); border: 1.5px solid var(--border);
+        font-family: inherit; font-size: 0.84rem; color: var(--text); background: var(--surface-alt); transition: var(--transition);
+    }
+    .form-field textarea { resize: vertical; min-height: 50px; }
+    .form-field input:focus, .form-field select:focus, .form-field textarea:focus { outline: none; border-color: var(--primary); background: #fff; box-shadow: 0 0 0 3px rgba(26,46,90,0.10); }
+    .form-actions { display: flex; gap: 8px; margin-top: 1.1rem; }
+    .btn { padding: 0.68rem 1rem; border-radius: var(--radius-sm); font-weight: 700; font-size: 0.84rem; border: none; display: flex; align-items: center; justify-content: center; gap: 7px; transition: var(--transition); }
+    .btn.primary { background: var(--primary); color: #fff; flex: 1; }
+    .btn.primary:hover { background: var(--primary-light); }
+    .btn.ghost { background: var(--surface-alt); color: var(--text-muted); border: 1.5px solid var(--border); }
+    .btn.ghost:hover { color: var(--danger); border-color: var(--danger); }
+
+    .main-area { flex: 1; min-width: 0; }
+
+    .kpi-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-bottom: 20px; }
+    .kpi-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 1.1rem 1.2rem; box-shadow: var(--shadow-sm); display: flex; align-items: center; gap: 14px; transition: var(--transition); }
+    .kpi-card:hover { box-shadow: var(--shadow-md); transform: translateY(-2px); }
+    .kpi-icon { width: 46px; height: 46px; border-radius: 13px; display: flex; align-items: center; justify-content: center; font-size: 1.1rem; flex-shrink: 0; }
+    .kpi-card.c1 .kpi-icon { background: rgba(26,46,90,0.08); color: var(--primary); }
+    .kpi-card.c2 .kpi-icon { background: var(--warning-bg); color: var(--warning); }
+    .kpi-card.c3 .kpi-icon { background: var(--danger-bg); color: var(--danger); }
+    .kpi-card.c4 .kpi-icon { background: var(--success-bg); color: var(--success); }
+    .kpi-value { font-size: 1.5rem; font-weight: 800; color: var(--primary); font-family: 'Playfair Display', serif; line-height: 1.1; }
+    .kpi-label { font-size: 0.72rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.4px; font-weight: 600; margin-top: 2px; }
+
+    .panel-row { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; margin-bottom: 20px; }
+    .panel { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); box-shadow: var(--shadow-sm); padding: 1.2rem 1.3rem; }
+    .panel-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 0.9rem; }
+    .panel-title { font-size: 0.88rem; font-weight: 700; color: var(--primary); display: flex; align-items: center; gap: 8px; }
+    .panel-title i { color: var(--gold); }
+    .chart-wrap { position: relative; height: 230px; }
+
+    .records-toolbar { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); box-shadow: var(--shadow-sm); padding: 1rem 1.3rem; margin-bottom: 18px; }
+    .records-title { font-family: 'Playfair Display', serif; font-size: 1.02rem; font-weight: 700; color: var(--primary); display: flex; align-items: center; gap: 8px; }
+    .records-title i { color: var(--gold); }
+    .records-meta { font-size: 0.76rem; color: var(--text-light); font-weight: 500; margin-left: 4px; }
+    .toolbar-btns { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .toolbar-select { padding: 0.5rem 0.7rem; border-radius: 999px; font-size: 0.78rem; font-weight: 700; border: 1.5px solid var(--border); background: var(--surface-alt); color: var(--text-muted); font-family: inherit; }
+    .search-wrap { position: relative; }
+    .search-wrap i { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: var(--text-light); font-size: 0.8rem; }
+    .search-wrap input { padding: 0.5rem 0.8rem 0.5rem 2.1rem; border-radius: 999px; border: 1.5px solid var(--border); background: var(--surface-alt); font-size: 0.8rem; font-family: inherit; color: var(--text); min-width: 170px; }
+    .search-wrap input:focus { outline: none; border-color: var(--primary); background: #fff; }
+    .pill-btn { padding: 0.5rem 0.85rem; border-radius: 999px; font-size: 0.78rem; font-weight: 700; border: 1.5px solid var(--border); background: var(--surface-alt); color: var(--text-muted); display: flex; align-items: center; gap: 6px; transition: var(--transition); }
+    .pill-btn:hover { border-color: var(--primary); color: var(--primary); }
+
+    .table-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); box-shadow: var(--shadow-sm); overflow: hidden; }
+    .table-scroll { overflow-x: auto; }
+    table.bos-table { width: 100%; border-collapse: collapse; min-width: 900px; }
+    .bos-table th { text-align: left; font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.4px; color: var(--text-light); font-weight: 700; padding: 0.75rem 1.1rem; background: var(--surface-alt); border-bottom: 1px solid var(--border); white-space: nowrap; }
+    .bos-table td { padding: 0.75rem 1.1rem; border-bottom: 1px solid var(--border); font-size: 0.84rem; vertical-align: middle; }
+    .bos-table tbody tr:hover { background: var(--surface-alt); cursor: pointer; }
+    .bos-table tbody tr:last-child td { border-bottom: none; }
+    .ref-cell { font-family: 'Inter', monospace; font-weight: 700; color: var(--primary); white-space: nowrap; }
+    .empty-state { text-align: center; color: var(--text-light); padding: 2.4rem 1rem; font-size: 0.9rem; }
+    .action-cell { display: flex; gap: 6px; }
+    .num-cell { font-weight: 700; color: var(--primary); text-align: center; }
+
+    .badge { display: inline-flex; align-items: center; gap: 5px; padding: 3px 11px; border-radius: 20px; font-size: 0.7rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.3px; white-space: nowrap; }
+    .badge.st-Draft { background: var(--warning-bg); color: var(--warning); }
+    .badge.st-Completed { background: var(--info-bg); color: var(--info); }
+    .badge.st-Approved { background: var(--success-bg); color: var(--success); }
+    .badge.cond-Good { background: var(--success-bg); color: var(--success); }
+    .badge.cond-Damaged { background: var(--warning-bg); color: var(--warning); }
+    .badge.cond-Obsolete { background: var(--purple-bg); color: var(--purple); }
+    .badge.cond-Missing { background: var(--danger-bg); color: var(--danger); }
+
+    .icon-btn { width: 32px; height: 32px; border-radius: 8px; border: 1px solid var(--border); background: var(--surface-alt); color: var(--text-muted); display: flex; align-items: center; justify-content: center; transition: var(--transition); font-size: 0.8rem; }
+    .icon-btn:hover { transform: translateY(-1px); box-shadow: var(--shadow-sm); }
+    .icon-btn.del:hover { color: var(--danger); border-color: rgba(192,57,43,0.3); background: var(--danger-bg); }
+
+    .modal-overlay { position: fixed; inset: 0; background: rgba(15,31,64,0.55); display: none; align-items: center; justify-content: center; z-index: 3000; padding: 20px; }
+    .modal-overlay.active { display: flex; }
+    .modal-box { background: var(--surface); border-radius: var(--radius-lg); width: 100%; max-width: 700px; max-height: 92vh; overflow-y: auto; box-shadow: var(--shadow-lg); padding: 1.7rem; position: relative; }
+    .modal-box.small { max-width: 400px; text-align: center; }
+    .modal-close { position: absolute; top: 14px; right: 14px; width: 32px; height: 32px; border-radius: 50%; border: none; background: var(--surface-alt); color: var(--text-muted); display: flex; align-items: center; justify-content: center; }
+    .modal-title-row { font-family: 'Playfair Display', serif; font-size: 1.15rem; color: var(--primary); font-weight: 700; margin-bottom: 4px; display: flex; align-items: center; gap: 8px; }
+    .modal-title-row i { color: var(--gold); }
+    .modal-sub-row { font-size: 0.8rem; color: var(--text-muted); margin-bottom: 1.2rem; }
+    .detail-grid { display: grid; grid-template-columns: 130px 1fr; gap: 0.5rem 1rem; font-size: 0.85rem; margin-bottom: 1.2rem; }
+    .detail-label { font-weight: 600; color: var(--text-muted); }
+    .detail-value { color: var(--text); word-break: break-word; }
+    .detail-section-label { font-size: 0.72rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.5px; color: var(--gold); margin: 1.1rem 0 0.6rem; padding-top: 1rem; border-top: 1px dashed var(--border); }
+    .detail-section-label:first-of-type { border-top: none; padding-top: 0; margin-top: 0; }
+
+    .mini-table { width: 100%; border-collapse: collapse; font-size: 0.8rem; margin-top: 6px; }
+    .mini-table th { text-align: left; font-size: 0.66rem; text-transform: uppercase; color: var(--text-light); padding: 5px 6px; border-bottom: 1px solid var(--border); }
+    .mini-table td { padding: 6px; border-bottom: 1px solid var(--border); }
+    .mini-table tbody tr:last-child td { border-bottom: none; }
+    .variance-pos { color: var(--info); font-weight: 700; }
+    .variance-neg { color: var(--danger); font-weight: 700; }
+    .variance-zero { color: var(--text-light); }
+
+    .item-form-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px; margin-top: 8px; align-items: flex-end; }
+    .item-form-grid .form-field { margin-bottom: 0; }
+    .item-form-grid button { grid-column: span 6; padding: 0.58rem 0.9rem; border-radius: var(--radius-sm); border: none; background: var(--primary); color: #fff; font-weight: 700; font-size: 0.8rem; }
+    .mini-del { width: 24px; height: 24px; border-radius: 6px; border: 1px solid var(--border); background: var(--surface-alt); color: var(--text-muted); font-size: 0.68rem; }
+    .mini-del:hover { color: var(--danger); border-color: var(--danger); }
+
+    .status-update-row { display: flex; gap: 8px; align-items: flex-end; flex-wrap: wrap; margin-top: 8px; }
+    .status-update-row .form-field { margin-bottom: 0; }
+    .status-update-row button { padding: 0.58rem 0.9rem; border-radius: var(--radius-sm); border: none; background: var(--primary); color: #fff; font-weight: 700; font-size: 0.8rem; }
+
+    .warn-icon { font-size: 2rem; color: var(--warning); margin-bottom: 10px; }
+    .modal-box.small h3 { font-family: 'Playfair Display', serif; color: var(--primary); margin-bottom: 6px; }
+    .modal-box.small p { color: var(--text-muted); font-size: 0.87rem; margin-bottom: 1.2rem; }
+    .modal-actions { display: flex; gap: 10px; margin-top: 1.2rem; }
+    .btn-modal { flex: 1; padding: 0.72rem; border-radius: var(--radius-sm); font-weight: 700; font-size: 0.85rem; border: none; }
+    .btn-modal.danger { background: var(--danger); color: #fff; }
+    .btn-modal.ghost { background: var(--surface-alt); color: var(--text); border: 1.5px solid var(--border); }
+
+    .toast-container { position: fixed; top: 20px; right: 20px; z-index: 4000; display: flex; flex-direction: column; gap: 8px; }
+    .toast { padding: 0.8rem 1.2rem; border-radius: var(--radius-sm); font-size: 0.84rem; font-weight: 600; display: flex; align-items: center; gap: 8px; box-shadow: var(--shadow-md); animation: toastIn 0.3s ease-out; max-width: 360px; }
+    .toast.success { background: #d4edda; color: #155724; border: 1px solid #c3e6cb; }
+    .toast.info { background: #d1ecf1; color: #0c5460; border: 1px solid #bee5eb; }
+    @keyframes toastIn { from { opacity: 0; transform: translateX(40px); } to { opacity: 1; transform: translateX(0); } }
+    @keyframes toastOut { from { opacity: 1; transform: translateX(0); } to { opacity: 0; transform: translateX(40px); } }
+
+    @media (max-width: 1180px) { .kpi-row { grid-template-columns: repeat(2, 1fr); } .panel-row { grid-template-columns: 1fr; } }
+    @media (max-width: 980px) { .shell { flex-direction: column; } .form-sidebar { width: 100%; position: static; } .shell.sidebar-collapsed .form-sidebar { width: 100%; height: 0; padding: 0; } }
+    @media (max-width: 700px) { .kpi-row { grid-template-columns: 1fr; } .item-form-grid { grid-template-columns: 1fr 1fr; } .item-form-grid button { grid-column: span 2; } }
+</style>
+</head>
+<body>
+<div id="bmc-portal-bar" style="background:#0f1f40;color:#fff;padding:9px 18px;font-family:Inter,Arial,sans-serif;font-size:0.82rem;display:flex;align-items:center;justify-content:space-between;gap:12px;position:relative;z-index:500;">
+  <a href="../../dashboard.html" style="color:#e8bf45;text-decoration:none;font-weight:600;display:flex;align-items:center;gap:6px;">&larr; Back to Staff Dashboard</a>
+  <span id="bmc-portal-user" style="opacity:0.85;"></span>
+</div>
+<script>document.addEventListener("DOMContentLoaded",function(){try{var s=JSON.parse(sessionStorage.getItem("bmc_staff_session")||"null");var el=document.getElementById("bmc-portal-user");if(s&&el)el.textContent=s.username+" · "+s.role+" · Batticaloa MC Staff Portal";}catch(e){}});</script>
+
+<div class="toast-container" id="toastContainer"></div>
+
+<div class="topbar">
+    <span><i class="fas fa-map-marker-alt"></i> Batticaloa Municipal Council &mdash; Staff Portal</span>
+    <span><i class="fas fa-clock"></i> <span id="datetime">--</span></span>
+</div>
+
+<div class="header-container">
+    <div class="logo-container">
+        <div class="logo"><img src="https://batticaloa.mc.gov.lk/wp-content/uploads/2025/01/cropped-logo-1-150x150.png" alt="MC Logo" onerror="this.parentElement.textContent='BMC'"></div>
+        <div class="council-name">
+            Board of Survey
+            <span>Physical Verification of Stores &amp; Assets</span>
+        </div>
+    </div>
+    <div class="header-right">
+        <button class="tool-btn" id="btnToggleSidebar" title="Toggle Sidebar"><i class="fas fa-bars"></i></button>
+        <a href="../../dashboard.html" class="home-button"><i class="fas fa-home"></i> Home</a>
+    </div>
+</div>
+
+<div class="shell" id="shell">
+
+    <aside class="form-sidebar" id="formSidebar">
+        <div class="form-sidebar-title"><i class="fas fa-clipboard-check"></i> New Board of Survey</div>
+        <form id="bosForm">
+            <div class="form-field"><label for="b-date">Survey Date *</label><input type="date" id="b-date" required></div>
+            <div class="form-field"><label for="b-section">Section / Department *</label><input type="text" id="b-section" placeholder="e.g., General Store" required></div>
+            <div class="form-field"><label for="b-members">Board Members *</label><textarea id="b-members" placeholder="Names of board members, one per line or comma separated" required></textarea></div>
+            <div class="form-actions">
+                <button type="submit" class="btn primary" id="btnSubmitBos"><i class="fas fa-check"></i> Create Survey</button>
+                <button type="reset" class="btn ghost"><i class="fas fa-rotate-left"></i> Clear</button>
+            </div>
+        </form>
+    </aside>
+
+    <main class="main-area">
+
+        <div class="kpi-row">
+            <div class="kpi-card c1"><div class="kpi-icon"><i class="fas fa-clipboard-list"></i></div><div><div class="kpi-value" id="kpiTotal">0</div><div class="kpi-label">Total Surveys</div></div></div>
+            <div class="kpi-card c2"><div class="kpi-icon"><i class="fas fa-hourglass-half"></i></div><div><div class="kpi-value" id="kpiDraft">0</div><div class="kpi-label">Draft / Pending</div></div></div>
+            <div class="kpi-card c3"><div class="kpi-icon"><i class="fas fa-triangle-exclamation"></i></div><div><div class="kpi-value" id="kpiVariance">0</div><div class="kpi-label">Items with Variance</div></div></div>
+            <div class="kpi-card c4"><div class="kpi-icon"><i class="fas fa-box-open"></i></div><div><div class="kpi-value" id="kpiMissing">0</div><div class="kpi-label">Missing / Damaged Items</div></div></div>
+        </div>
+
+        <div class="panel-row">
+            <div class="panel">
+                <div class="panel-header"><div class="panel-title"><i class="fas fa-chart-pie"></i> Surveys by Status</div></div>
+                <div class="chart-wrap"><canvas id="statusChart"></canvas></div>
+            </div>
+            <div class="panel">
+                <div class="panel-header"><div class="panel-title"><i class="fas fa-chart-bar"></i> Items by Condition</div></div>
+                <div class="chart-wrap"><canvas id="conditionChart"></canvas></div>
+            </div>
+        </div>
+
+        <div class="records-toolbar">
+            <div><span class="records-title"><i class="fas fa-clipboard-check"></i> Survey Records</span><span class="records-meta" id="recordsMeta"></span></div>
+            <div class="toolbar-btns">
+                <div class="search-wrap"><i class="fas fa-search"></i><input type="text" id="searchInput" placeholder="Search ref or section"></div>
+                <select class="toolbar-select" id="statusFilter"><option value="all">All Statuses</option><option value="Draft">Draft</option><option value="Completed">Completed</option><option value="Approved">Approved</option></select>
+                <button class="pill-btn" id="btnResetFilters"><i class="fas fa-rotate-left"></i> Reset</button>
+            </div>
+        </div>
+        <div class="table-card">
+            <div class="table-scroll">
+                <table class="bos-table">
+                    <thead><tr><th>Ref No.</th><th>Date</th><th>Section</th><th>Board Members</th><th>Items</th><th>Status</th><th>Actions</th></tr></thead>
+                    <tbody id="tableBody"></tbody>
+                </table>
+            </div>
+        </div>
+    </main>
+</div>
+
+<!-- Detail modal -->
+<div class="modal-overlay" id="modalDetail">
+    <div class="modal-box">
+        <button class="modal-close" id="detailClose">&times;</button>
+        <div class="modal-title-row"><i class="fas fa-clipboard-check"></i> <span id="detailRef">&mdash;</span></div>
+        <div class="modal-sub-row" id="detailMeta">&mdash;</div>
+
+        <div class="detail-grid" id="detailHeader"></div>
+
+        <div class="detail-section-label">Verified Items</div>
+        <table class="mini-table" id="itemsTable"></table>
+        <div class="item-form-grid">
+            <div class="form-field"><label>Item Name</label><input type="text" id="bi-name"></div>
+            <div class="form-field"><label>Code</label><input type="text" id="bi-code"></div>
+            <div class="form-field"><label>Book Qty</label><input type="number" id="bi-book" step="0.01"></div>
+            <div class="form-field"><label>Physical Qty</label><input type="number" id="bi-physical" step="0.01"></div>
+            <div class="form-field"><label>Condition</label>
+                <select id="bi-condition">
+                    <option value="Good">Good</option>
+                    <option value="Damaged">Damaged</option>
+                    <option value="Obsolete">Obsolete</option>
+                    <option value="Missing">Missing</option>
+                </select>
+            </div>
+            <div class="form-field"><label>Remarks</label><input type="text" id="bi-remarks"></div>
+            <button type="button" id="btnAddSurveyItem"><i class="fas fa-plus"></i> Add Item</button>
+        </div>
+
+        <div class="detail-section-label">Status</div>
+        <div class="status-update-row">
+            <div class="form-field">
+                <label>Update Status</label>
+                <select id="st-new">
+                    <option value="Draft">Draft</option>
+                    <option value="Completed">Completed</option>
+                    <option value="Approved">Approved</option>
+                </select>
+            </div>
+            <div class="form-field"><label>Approved By (if Approved)</label><input type="text" id="st-approver" placeholder="Officer name"></div>
+            <button type="button" id="btnUpdateStatus"><i class="fas fa-check"></i> Update</button>
+        </div>
+
+        <div class="modal-actions">
+            <button class="btn-modal ghost" id="btnDeleteFromDetail" style="color:var(--danger);"><i class="fas fa-trash"></i> Delete Survey</button>
+        </div>
+    </div>
+</div>
+
+<!-- Delete confirm modal -->
+<div class="modal-overlay" id="modalDelete">
+    <div class="modal-box small">
+        <i class="fas fa-triangle-exclamation warn-icon"></i>
+        <h3>Confirm Deletion</h3>
+        <p>This survey and all its verified items will be permanently removed.</p>
+        <div class="modal-actions">
+            <button class="btn-modal ghost" id="delCancel">Cancel</button>
+            <button class="btn-modal danger" id="delConfirm">Yes, Delete</button>
+        </div>
+    </div>
+</div>
+
+<script src="../../assets/session.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

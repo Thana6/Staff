@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<script>(function(){try{var s=JSON.parse(sessionStorage.getItem("bmc_staff_session")||"null");if(!s||!s.username){window.location.href="../../index.html";}}catch(e){window.location.href="../../index.html";}})();</script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GPS Garbage Tracking Reports - Batticaloa Municipal Council</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+    :root {
+        --primary: #1a2e5a; --primary-dark: #0f1f40; --primary-light: #243d7a;
+        --gold: #c9a227; --gold-light: #e8bf45; --gold-pale: #fef9ec;
+        --success: #2e7d4f; --success-bg: rgba(46,125,79,0.08);
+        --danger: #c0392b; --danger-bg: rgba(192,57,43,0.08);
+        --warning: #e67e22; --warning-bg: rgba(230,126,34,0.08);
+        --info: #2980b9; --info-bg: rgba(41,128,185,0.08);
+        --purple: #6c4fa1; --purple-bg: rgba(108,79,161,0.08);
+        --bg: #f0f4f8; --surface: #ffffff; --surface-alt: #f7f9fc;
+        --border: #dde3ef; --text: #1a2e5a; --text-muted: #5a6a85; --text-light: #8a96ab;
+        --shadow-sm: 0 1px 3px rgba(26,46,90,0.08); --shadow: 0 4px 14px rgba(26,46,90,0.12);
+        --shadow-md: 0 8px 24px rgba(26,46,90,0.15); --shadow-lg: 0 16px 48px rgba(26,46,90,0.18);
+        --radius-sm: 6px; --radius: 10px; --radius-lg: 16px;
+        --transition: all 0.25s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: 'Inter', sans-serif; background: var(--bg); color: var(--text); line-height: 1.6; min-height: 100vh; }
+    body::before { content: ''; position: fixed; inset: 0; background-image: radial-gradient(circle at 1px 1px, rgba(26,46,90,0.03) 1px, transparent 0); background-size: 32px 32px; pointer-events: none; z-index: 0; }
+    body > * { position: relative; z-index: 1; }
+    a { color: inherit; }
+
+    .topbar { background: var(--primary-dark); color: rgba(255,255,255,0.75); font-size: 0.78rem; letter-spacing: 0.3px; padding: 0.45rem 1.6rem; display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap; }
+    .topbar i { color: var(--gold); margin-right: 4px; }
+
+    .header-container { background: var(--primary); box-shadow: var(--shadow); padding: 1rem 1.6rem; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; border-bottom: 3px solid var(--gold); }
+    .logo-container { display: flex; align-items: center; gap: 14px; }
+    .logo { height: 52px; width: 52px; object-fit: contain; border-radius: 50%; background: white; padding: 4px; box-shadow: 0 0 0 3px var(--gold); display: flex; align-items: center; justify-content: center; overflow: hidden; }
+    .logo img { width: 100%; height: 100%; object-fit: cover; }
+    .council-name { font-family: 'Playfair Display', serif; font-size: 1.2rem; font-weight: 700; color: #fff; line-height: 1.3; }
+    .council-name span { color: var(--gold-light); display: block; font-size: 0.8rem; font-family: 'Inter', sans-serif; font-weight: 400; letter-spacing: 0.5px; text-transform: uppercase; }
+    .header-right { display: flex; align-items: center; gap: 10px; }
+    .admin-chip { display: flex; align-items: center; gap: 8px; background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.14); padding: 0.4rem 0.9rem 0.4rem 0.4rem; border-radius: 999px; color: #fff; font-size: 0.82rem; font-weight: 600; }
+    .admin-chip .avatar { width: 26px; height: 26px; border-radius: 50%; background: var(--gold); color: var(--primary-dark); display: flex; align-items: center; justify-content: center; font-size: 0.75rem; font-weight: 800; }
+    .home-button { padding: 0.5rem 1rem; background: var(--gold); border-radius: var(--radius-sm); font-weight: 600; font-size: 0.8rem; text-decoration: none; color: var(--primary-dark); display: flex; align-items: center; gap: 0.4rem; transition: var(--transition); border: none; cursor: pointer; }
+    .home-button:hover { background: var(--gold-light); transform: translateY(-1px); }
+    .home-button.ghost { background: rgba(255,255,255,0.1); color: #fff; }
+    .home-button.ghost:hover { background: rgba(255,255,255,0.18); }
+
+    .shell { max-width: 1360px; margin: 0 auto; padding: 24px 24px 60px; }
+
+    /* Tabs */
+    .tab-row { display: flex; gap: 10px; margin-bottom: 22px; }
+    .tab-btn {
+        padding: 0.7rem 1.4rem; border-radius: var(--radius); border: 1.5px solid var(--border);
+        background: var(--surface); color: var(--text-muted); font-weight: 700; font-size: 0.9rem;
+        cursor: pointer; transition: var(--transition); display: flex; align-items: center; gap: 8px;
+    }
+    .tab-btn i { color: var(--text-light); }
+    .tab-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .tab-btn.active i { color: var(--gold-light); }
+    .tab-btn:not(.active):hover { border-color: var(--gold); color: var(--primary); }
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+
+    .controls-bar { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 1rem 1.3rem; display: flex; align-items: center; gap: 14px; flex-wrap: wrap; margin-bottom: 22px; box-shadow: var(--shadow-sm); }
+    .controls-bar .filter-group { display: flex; flex-direction: column; gap: 4px; }
+    .controls-bar label { font-size: 0.7rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.4px; color: var(--text-light); }
+    .controls-bar select, .controls-bar input[type="date"] { padding: 0.55rem 0.8rem; border-radius: var(--radius-sm); border: 1.5px solid var(--border); font-family: inherit; font-size: 0.85rem; color: var(--text); background: var(--surface-alt); min-width: 150px; }
+    .controls-bar select:focus, .controls-bar input:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px rgba(26,46,90,0.10); }
+    .controls-spacer { flex: 1; }
+    .controls-actions { display: flex; gap: 8px; align-self: flex-end; flex-wrap: wrap; }
+    .btn-sm { padding: 0.55rem 0.95rem; border-radius: var(--radius-sm); font-size: 0.82rem; font-weight: 700; border: none; cursor: pointer; display: flex; align-items: center; gap: 6px; transition: var(--transition); white-space: nowrap; }
+    .btn-sm.export { background: var(--surface-alt); color: var(--primary); border: 1.5px solid var(--border); }
+    .btn-sm.export:hover { background: var(--border); }
+    .btn-sm.print-report { background: var(--gold-pale); color: #a88520; border: 1.5px solid rgba(201,162,39,0.35); }
+    .btn-sm.print-report:hover { background: #fbeecb; }
+
+    .note-strip { display: flex; align-items: center; gap: 10px; background: var(--info-bg); border: 1px solid rgba(41,128,185,0.25); color: #1c5a80; padding: 0.7rem 1.1rem; border-radius: var(--radius); margin-bottom: 22px; font-size: 0.84rem; }
+    .note-strip i { color: var(--info); }
+    .note-strip a { color: var(--primary); font-weight: 700; text-decoration: underline; }
+
+    .kpi-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px; margin-bottom: 26px; }
+    .kpi-card { background: var(--surface); border-radius: var(--radius-lg); padding: 1.3rem 1.4rem; box-shadow: var(--shadow-sm); border: 1px solid var(--border); display: flex; align-items: center; gap: 16px; transition: var(--transition); }
+    .kpi-card:hover { box-shadow: var(--shadow-md); transform: translateY(-2px); }
+    .kpi-icon { width: 52px; height: 52px; border-radius: 14px; display: flex; align-items: center; justify-content: center; font-size: 1.25rem; flex-shrink: 0; }
+    .kpi-card.c1 .kpi-icon { background: rgba(26,46,90,0.08); color: var(--primary); }
+    .kpi-card.c2 .kpi-icon { background: var(--info-bg); color: var(--info); }
+    .kpi-card.c3 .kpi-icon { background: var(--success-bg); color: var(--success); }
+    .kpi-card.c4 .kpi-icon { background: var(--gold-pale); color: #a88520; }
+    .kpi-value { font-size: 1.7rem; font-weight: 800; color: var(--primary); line-height: 1.1; font-family: 'Playfair Display', serif; }
+    .kpi-label { font-size: 0.78rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.5px; font-weight: 600; margin-top: 2px; }
+    .kpi-sub { font-size: 0.74rem; margin-top: 4px; font-weight: 600; color: var(--text-light); }
+
+    .section-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); box-shadow: var(--shadow-sm); padding: 1.3rem 1.4rem; margin-bottom: 22px; }
+    .section-card-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 1rem; flex-wrap: wrap; gap: 8px; }
+    .section-card-title { font-size: 0.92rem; font-weight: 700; color: var(--primary); display: flex; align-items: center; gap: 8px; }
+    .section-card-title i { color: var(--gold); }
+    .section-card-meta { font-size: 0.74rem; color: var(--text-light); }
+
+    .chart-row { display: grid; grid-template-columns: repeat(2, 1fr); gap: 18px; margin-bottom: 22px; }
+    .chart-row-4 { display: grid; grid-template-columns: 1.6fr 1fr; gap: 18px; margin-bottom: 22px; }
+    .chart-row-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; margin-bottom: 22px; }
+    .chart-canvas-wrap { position: relative; height: 250px; }
+    .chart-canvas-wrap.tall { height: 300px; }
+
+    .table-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); box-shadow: var(--shadow-sm); overflow: hidden; }
+    .table-card-header { display: flex; align-items: center; justify-content: space-between; padding: 1.1rem 1.4rem; border-bottom: 1px solid var(--border); }
+    .table-card-title { font-size: 0.95rem; font-weight: 700; color: var(--primary); display: flex; align-items: center; gap: 8px; }
+    .table-card-title i { color: var(--gold); }
+    .table-count { font-size: 0.8rem; color: var(--text-muted); }
+    .table-scroll { overflow-x: auto; }
+    table.gps-table { width: 100%; border-collapse: collapse; min-width: 900px; }
+    .gps-table th { text-align: left; font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.4px; color: var(--text-light); font-weight: 700; padding: 0.7rem 1rem; background: var(--surface-alt); border-bottom: 1px solid var(--border); white-space: nowrap; }
+    .gps-table td { padding: 0.75rem 1rem; border-bottom: 1px solid var(--border); font-size: 0.85rem; vertical-align: middle; }
+    .gps-table tbody tr:hover { background: var(--surface-alt); }
+    .gps-table tbody tr:last-child td { border-bottom: none; }
+    .veh-cell { font-family: 'Inter', monospace; font-weight: 700; color: var(--primary); font-size: 0.82rem; }
+    .veh-cell small { display: block; color: var(--text-light); font-family: 'Inter', sans-serif; font-size: 0.74rem; font-weight: 400; }
+
+    .badge { display: inline-flex; align-items: center; gap: 4px; padding: 3px 10px; border-radius: 20px; font-size: 0.72rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.3px; white-space: nowrap; }
+    .badge.st-completed { background: var(--success-bg); color: var(--success); }
+    .badge.st-partial { background: var(--warning-bg); color: var(--warning); }
+    .badge.st-missed { background: var(--danger-bg); color: var(--danger); }
+
+    .coverage-bar-wrap { display: flex; align-items: center; gap: 8px; }
+    .coverage-bar-track { width: 70px; height: 7px; border-radius: 4px; background: var(--border); overflow: hidden; }
+    .coverage-bar-fill { height: 100%; border-radius: 4px; }
+    .coverage-pct { font-size: 0.8rem; font-weight: 700; color: var(--text); min-width: 34px; }
+
+    .printable-report { display: none; }
+    .report-title { text-align: center; margin-bottom: 6px; font-family: 'Playfair Display', serif; color: var(--primary); }
+    .report-meta { text-align: center; color: var(--text-muted); font-size: .85rem; margin-bottom: 18px; }
+    table.report-table { width: 100%; border-collapse: collapse; font-size: 11px; }
+    .report-table th, .report-table td { border: 1px solid #999; padding: 5px 7px; text-align: left; }
+    .report-table th { background: #eee; }
+    @media print {
+        body * { visibility: hidden; }
+        .printable-report, .printable-report * { visibility: visible; }
+        .printable-report { display: block; position: absolute; left: 0; top: 0; width: 100%; padding: 10mm; }
+        @page { margin: 10mm; }
+    }
+
+    @media (max-width: 1180px) {
+        .kpi-row { grid-template-columns: repeat(2, 1fr); }
+        .chart-row-4 { grid-template-columns: 1fr; }
+        .chart-row-3 { grid-template-columns: repeat(2, 1fr); }
+    }
+    @media (max-width: 720px) {
+        .kpi-row { grid-template-columns: 1fr; }
+        .chart-row, .chart-row-3 { grid-template-columns: 1fr; }
+        .shell { padding: 18px 14px 40px; }
+        .controls-bar { flex-direction: column; align-items: stretch; }
+        .controls-actions { align-self: stretch; }
+        .tab-row { flex-direction: column; }
+    }
+</style>
+</head>
+<body>
+<div id="bmc-portal-bar" style="background:#0f1f40;color:#fff;padding:9px 18px;font-family:Inter,Arial,sans-serif;font-size:0.82rem;display:flex;align-items:center;justify-content:space-between;gap:12px;position:relative;z-index:500;">
+  <a href="../../dashboard.html" style="color:#e8bf45;text-decoration:none;font-weight:600;display:flex;align-items:center;gap:6px;">&larr; Back to Staff Dashboard</a>
+  <span id="bmc-portal-user" style="opacity:0.85;"></span>
+</div>
+<script>document.addEventListener("DOMContentLoaded",function(){try{var s=JSON.parse(sessionStorage.getItem("bmc_staff_session")||"null");var el=document.getElementById("bmc-portal-user");if(s&&el)el.textContent=s.username+" \u00b7 "+s.role+" \u00b7 Batticaloa MC Staff Portal";}catch(e){}});</script>
+
+<div class="topbar">
+    <span><i class="fas fa-map-marker-alt"></i> Batticaloa Municipal Council &mdash; Staff Portal</span>
+    <span><i class="fas fa-clock"></i> <span id="datetime">--</span></span>
+</div>
+
+<div class="header-container">
+    <div class="logo-container">
+        <div class="logo"><img src="https://batticaloa.mc.gov.lk/logo" alt="BMC Logo" onerror="this.parentElement.textContent='BMC'"></div>
+        <div class="council-name">
+            GPS Garbage Tracking
+            <span>Fleet Reporting Dashboard</span>
+        </div>
+    </div>
+    <div class="header-right">
+        <a href="https://batticaloa.mc.gov.lk/GPStrack/" target="_blank" class="home-button ghost"><i class="fas fa-map-location-dot"></i> Open Live Map</a>
+        <div class="admin-chip"><span class="avatar" id="adminAvatar">--</span> <span id="adminNameRole">&mdash;</span></div>
+        <script>document.addEventListener("DOMContentLoaded",function(){try{var s=JSON.parse(sessionStorage.getItem("bmc_staff_session")||"null");if(s&&s.username){document.getElementById("adminAvatar").textContent=s.username.slice(0,2).toUpperCase();document.getElementById("adminNameRole").textContent=s.username+" · "+s.role;}}catch(e){}});</script>
+        <a href="Index.html" class="home-button"><i class="fas fa-home"></i> Home</a>
+    </div>
+</div>
+
+<div class="shell">
+
+    <div class="note-strip">
+        <i class="fas fa-circle-info"></i>
+        <span>This dashboard reports on collection activity (distance, stops, coverage). For the live truck positions on a map, use <a href="https://batticaloa.mc.gov.lk/GPStrack/" target="_blank">Open Live Map</a> above &mdash; that's a separate real-time system.</span>
+    </div>
+
+    <div class="tab-row">
+        <button class="tab-btn active" id="tab-daily-btn" onclick="switchTab('daily')"><i class="fas fa-calendar-day"></i> Daily Report</button>
+        <button class="tab-btn" id="tab-monthly-btn" onclick="switchTab('monthly')"><i class="fas fa-calendar-days"></i> Monthly Report</button>
+    </div>
+
+    <!-- ============ DAILY REPORT ============ -->
+    <div class="tab-panel active" id="panel-daily">
+        <div class="controls-bar">
+            <div class="filter-group"><label for="d-date">Date</label><input type="date" id="d-date"></div>
+            <div class="filter-group"><label for="d-vehicle">Vehicle</label><select id="d-vehicle"><option value="all">All Vehicles</option></select></div>
+            <div class="controls-spacer"></div>
+            <div class="controls-actions">
+                <button class="btn-sm print-report" id="d-print"><i class="fas fa-print"></i> Print Daily Report</button>
+                <button class="btn-sm export" id="d-export"><i class="fas fa-download"></i> Export CSV</button>
+            </div>
+        </div>
+
+        <div class="kpi-row">
+            <div class="kpi-card c1"><div class="kpi-icon"><i class="fas fa-truck"></i></div><div><div class="kpi-value" id="d-kpi-active">0</div><div class="kpi-label">Vehicles Active</div></div></div>
+            <div class="kpi-card c2"><div class="kpi-icon"><i class="fas fa-route"></i></div><div><div class="kpi-value" id="d-kpi-distance">0</div><div class="kpi-label">Total Distance (km)</div></div></div>
+            <div class="kpi-card c3"><div class="kpi-icon"><i class="fas fa-flag-checkered"></i></div><div><div class="kpi-value" id="d-kpi-stops">0</div><div class="kpi-label">Stops Completed</div><div class="kpi-sub" id="d-kpi-stops-sub">of 0 scheduled</div></div></div>
+            <div class="kpi-card c4"><div class="kpi-icon"><i class="fas fa-gauge-high"></i></div><div><div class="kpi-value" id="d-kpi-coverage">0%</div><div class="kpi-label">Average Coverage</div></div></div>
+        </div>
+
+        <div class="chart-row">
+            <div class="section-card" style="margin-bottom:0;">
+                <div class="section-card-header"><div class="section-card-title"><i class="fas fa-chart-bar"></i> Distance by Vehicle</div></div>
+                <div class="chart-canvas-wrap"><canvas id="dailyDistanceChart"></canvas></div>
+            </div>
+            <div class="section-card" style="margin-bottom:0;">
+                <div class="section-card-header"><div class="section-card-title"><i class="fas fa-chart-simple"></i> Coverage % by Vehicle</div></div>
+                <div class="chart-canvas-wrap"><canvas id="dailyCoverageChart"></canvas></div>
+            </div>
+        </div>
+
+        <div class="table-card">
+            <div class="table-card-header">
+                <div class="table-card-title"><i class="fas fa-list-ul"></i> Vehicle Log</div>
+                <div class="table-count" id="d-table-count">0 records</div>
+            </div>
+            <div class="table-scroll">
+                <table class="gps-table">
+                    <thead><tr><th>Vehicle</th><th>Zone</th><th>Route Time</th><th>Distance</th><th>Stops</th><th>Coverage</th><th>Status</th></tr></thead>
+                    <tbody id="d-table-body"></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- ============ MONTHLY REPORT ============ -->
+    <div class="tab-panel" id="panel-monthly">
+        <div class="controls-bar">
+            <div class="filter-group"><label for="m-month">Month</label><select id="m-month"></select></div>
+            <div class="filter-group"><label for="m-vehicle">Vehicle</label><select id="m-vehicle"><option value="all">All Vehicles</option></select></div>
+            <div class="controls-spacer"></div>
+            <div class="controls-actions">
+                <button class="btn-sm print-report" id="m-print"><i class="fas fa-print"></i> Print Monthly Report</button>
+                <button class="btn-sm export" id="m-export"><i class="fas fa-download"></i> Export CSV</button>
+            </div>
+        </div>
+
+        <div class="kpi-row">
+            <div class="kpi-card c1"><div class="kpi-icon"><i class="fas fa-route"></i></div><div><div class="kpi-value" id="m-kpi-distance">0</div><div class="kpi-label">Total Distance (km)</div></div></div>
+            <div class="kpi-card c2"><div class="kpi-icon"><i class="fas fa-flag-checkered"></i></div><div><div class="kpi-value" id="m-kpi-stops">0</div><div class="kpi-label">Total Stops Completed</div></div></div>
+            <div class="kpi-card c3"><div class="kpi-icon"><i class="fas fa-gauge-high"></i></div><div><div class="kpi-value" id="m-kpi-coverage">0%</div><div class="kpi-label">Average Coverage</div></div></div>
+            <div class="kpi-card c4"><div class="kpi-icon"><i class="fas fa-calendar-check"></i></div><div><div class="kpi-value" id="m-kpi-utilization">0%</div><div class="kpi-label">Fleet Utilization</div><div class="kpi-sub" id="m-kpi-utilization-sub">days active / possible</div></div></div>
+        </div>
+
+        <div class="chart-row-4">
+            <div class="section-card" style="margin-bottom:0;">
+                <div class="section-card-header">
+                    <div class="section-card-title"><i class="fas fa-chart-line"></i> Daily Distance This Month</div>
+                </div>
+                <div class="chart-canvas-wrap tall"><canvas id="monthlyTrendChart"></canvas></div>
+            </div>
+            <div class="section-card" style="margin-bottom:0;">
+                <div class="section-card-header"><div class="section-card-title"><i class="fas fa-chart-pie"></i> Day Status Breakdown</div></div>
+                <div class="chart-canvas-wrap tall"><canvas id="monthlyStatusChart"></canvas></div>
+            </div>
+        </div>
+
+        <div class="chart-row-3">
+            <div class="section-card" style="margin-bottom:0;">
+                <div class="section-card-header"><div class="section-card-title"><i class="fas fa-truck"></i> Total Distance by Vehicle</div></div>
+                <div class="chart-canvas-wrap"><canvas id="monthlyVehicleChart"></canvas></div>
+            </div>
+            <div class="section-card" style="margin-bottom:0;">
+                <div class="section-card-header"><div class="section-card-title"><i class="fas fa-map-pin"></i> Total Distance by Zone</div></div>
+                <div class="chart-canvas-wrap"><canvas id="monthlyZoneChart"></canvas></div>
+            </div>
+            <div class="section-card" style="margin-bottom:0;">
+                <div class="section-card-header"><div class="section-card-title"><i class="fas fa-gauge-high"></i> Avg Coverage by Vehicle</div></div>
+                <div class="chart-canvas-wrap"><canvas id="monthlyCoverageChart"></canvas></div>
+            </div>
+        </div>
+
+        <div class="table-card">
+            <div class="table-card-header">
+                <div class="table-card-title"><i class="fas fa-list-ul"></i> Vehicle Monthly Summary</div>
+                <div class="table-count" id="m-table-count">0 vehicles</div>
+            </div>
+            <div class="table-scroll">
+                <table class="gps-table">
+                    <thead><tr><th>Vehicle</th><th>Zone</th><th>Total Distance</th><th>Avg Daily Distance</th><th>Total Stops</th><th>Avg Coverage</th><th>Days Active</th><th>Days Missed</th></tr></thead>
+                    <tbody id="m-table-body"></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+</div>
+
+<div class="printable-report" id="printable-report">
+    <div class="report-title"><h2 id="pr-title">Batticaloa Municipal Council &mdash; GPS Garbage Tracking Report</h2></div>
+    <div class="report-meta" id="pr-meta">Generated &mdash;</div>
+    <table class="report-table" id="pr-table">
+        <thead id="pr-thead"></thead>
+        <tbody id="pr-tbody"></tbody>
+    </table>
+</div>
+
+<script src="app.js?v=3"></script>
+</body>
+</html>

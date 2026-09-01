@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<script>(function(){try{var s=JSON.parse(sessionStorage.getItem("bmc_staff_session")||"null");if(!s||!s.username){window.location.href="../../index.html";}}catch(e){window.location.href="../../index.html";}})();</script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Leave Management - Batticaloa Municipal Council</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+<style>
+    :root {
+        --primary: #1a2e5a;
+        --primary-dark: #0f1f40;
+        --primary-light: #243d7a;
+        --gold: #c9a227;
+        --gold-light: #e8bf45;
+        --gold-pale: #fef9ec;
+        --success: #2e7d4f;
+        --success-bg: rgba(46,125,79,0.08);
+        --danger: #c0392b;
+        --danger-bg: rgba(192,57,43,0.08);
+        --warning: #e67e22;
+        --warning-bg: rgba(230,126,34,0.08);
+        --info: #2980b9;
+        --info-bg: rgba(41,128,185,0.08);
+        --purple: #6c4fa1;
+        --purple-bg: rgba(108,79,161,0.08);
+        --bg: #f0f4f8;
+        --surface: #ffffff;
+        --surface-alt: #f7f9fc;
+        --border: #dde3ef;
+        --text: #1a2e5a;
+        --text-muted: #5a6a85;
+        --text-light: #8a96ab;
+        --shadow-sm: 0 1px 3px rgba(26,46,90,0.08);
+        --shadow: 0 4px 14px rgba(26,46,90,0.12);
+        --shadow-md: 0 8px 24px rgba(26,46,90,0.15);
+        --shadow-lg: 0 16px 48px rgba(26,46,90,0.18);
+        --radius-sm: 6px;
+        --radius: 10px;
+        --radius-lg: 16px;
+        --transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: 'Inter', sans-serif; background: var(--bg); color: var(--text); line-height: 1.6; min-height: 100vh; }
+    a { color: inherit; }
+    button { font-family: inherit; cursor: pointer; }
+
+    .topbar { background: var(--primary-dark); color: rgba(255,255,255,0.75); font-size: 0.78rem; letter-spacing: 0.3px; padding: 0.45rem 1.6rem; display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap; }
+    .topbar i { color: var(--gold); margin-right: 4px; }
+    .header-container { background: var(--primary); box-shadow: var(--shadow); padding: 0.9rem 1.6rem; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; border-bottom: 3px solid var(--gold); }
+    .logo-container { display: flex; align-items: center; gap: 14px; }
+    .logo { height: 50px; width: 50px; object-fit: contain; border-radius: 50%; background: white; padding: 4px; box-shadow: 0 0 0 3px var(--gold); display: flex; align-items: center; justify-content: center; overflow: hidden; }
+    .logo img { width: 100%; height: 100%; object-fit: cover; }
+    .council-name { font-family: 'Playfair Display', serif; font-size: 1.15rem; font-weight: 700; color: #fff; line-height: 1.3; }
+    .council-name span { color: var(--gold-light); display: block; font-size: 0.78rem; font-family: 'Inter', sans-serif; font-weight: 400; letter-spacing: 0.5px; text-transform: uppercase; }
+    .header-right { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .home-button { padding: 0.5rem 1rem; background: var(--gold); border-radius: var(--radius-sm); font-weight: 600; font-size: 0.8rem; text-decoration: none; color: var(--primary-dark); display: flex; align-items: center; gap: 0.4rem; transition: var(--transition); border: none; }
+    .home-button:hover { background: var(--gold-light); transform: translateY(-1px); }
+
+    .shell { max-width: 1500px; margin: 0 auto; padding: 22px 22px 60px; }
+
+    /* KPI row */
+    .kpi-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-bottom: 20px; }
+    .kpi-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 1.1rem 1.2rem; box-shadow: var(--shadow-sm); display: flex; align-items: center; gap: 14px; transition: var(--transition); }
+    .kpi-card:hover { box-shadow: var(--shadow-md); transform: translateY(-2px); }
+    .kpi-icon { width: 46px; height: 46px; border-radius: 13px; display: flex; align-items: center; justify-content: center; font-size: 1.1rem; flex-shrink: 0; }
+    .kpi-card.c1 .kpi-icon { background: rgba(26,46,90,0.08); color: var(--primary); }
+    .kpi-card.c2 .kpi-icon { background: var(--danger-bg); color: var(--danger); }
+    .kpi-card.c3 .kpi-icon { background: var(--warning-bg); color: var(--warning); }
+    .kpi-card.c4 .kpi-icon { background: var(--info-bg); color: var(--info); }
+    .kpi-value { font-size: 1.55rem; font-weight: 800; color: var(--primary); font-family: 'Playfair Display', serif; line-height: 1.1; }
+    .kpi-label { font-size: 0.72rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.4px; font-weight: 600; margin-top: 2px; }
+
+    /* Two column: directory + calendar */
+    .cal-row { display: grid; grid-template-columns: 300px 1fr; gap: 18px; margin-bottom: 20px; align-items: start; }
+
+    .panel { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); box-shadow: var(--shadow-sm); padding: 1.2rem 1.3rem; }
+    .panel-title { font-family: 'Playfair Display', serif; font-size: 0.98rem; font-weight: 700; color: var(--primary); display: flex; align-items: center; gap: 8px; margin-bottom: 0.9rem; }
+    .panel-title i { color: var(--gold); }
+
+    /* Directory */
+    .dir-search { position: relative; margin-bottom: 10px; }
+    .dir-search i { position: absolute; left: 11px; top: 50%; transform: translateY(-50%); color: var(--text-light); font-size: 0.78rem; }
+    .dir-search input { width: 100%; padding: 0.55rem 0.7rem 0.55rem 2rem; border-radius: var(--radius-sm); border: 1.5px solid var(--border); background: var(--surface-alt); font-size: 0.82rem; font-family: inherit; }
+    .dir-search input:focus { outline: none; border-color: var(--primary); background: #fff; }
+    .dir-filter { width: 100%; padding: 0.5rem 0.6rem; border-radius: var(--radius-sm); border: 1.5px solid var(--border); background: var(--surface-alt); font-size: 0.78rem; font-family: inherit; color: var(--text-muted); margin-bottom: 10px; }
+    .dir-list { list-style: none; display: flex; flex-direction: column; gap: 5px; max-height: 560px; overflow-y: auto; }
+    .dir-item { display: flex; align-items: center; gap: 10px; padding: 0.6rem 0.65rem; border-radius: var(--radius-sm); border: 1.5px solid transparent; cursor: pointer; transition: var(--transition); }
+    .dir-item:hover { background: var(--surface-alt); }
+    .dir-item.active { background: rgba(26,46,90,0.07); border-color: var(--primary); }
+    .dir-avatar { width: 34px; height: 34px; border-radius: 50%; background: var(--primary); color: #fff; display: flex; align-items: center; justify-content: center; font-size: 0.72rem; font-weight: 800; flex-shrink: 0; }
+    .dir-info { min-width: 0; flex: 1; }
+    .dir-name { font-size: 0.84rem; font-weight: 700; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .dir-post { font-size: 0.72rem; color: var(--text-light); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .dir-days { font-size: 0.68rem; font-weight: 700; color: var(--warning); background: var(--warning-bg); padding: 2px 7px; border-radius: 10px; flex-shrink: 0; white-space: nowrap; }
+    .dir-empty { text-align: center; color: var(--text-light); font-size: 0.82rem; padding: 1.5rem 0.5rem; }
+
+    /* Calendar panel */
+    .cal-empty { text-align: center; color: var(--text-light); padding: 3rem 1rem; }
+    .cal-empty i { font-size: 2.2rem; margin-bottom: 10px; display: block; color: var(--border); }
+    .cal-staff-header { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; margin-bottom: 1rem; padding-bottom: 1rem; border-bottom: 1px solid var(--border); }
+    .cal-staff-name { font-family: 'Playfair Display', serif; font-size: 1.1rem; font-weight: 700; color: var(--primary); }
+    .cal-staff-meta { font-size: 0.78rem; color: var(--text-muted); margin-top: 2px; }
+    .cal-nav { display: flex; align-items: center; gap: 10px; }
+    .cal-nav button { width: 32px; height: 32px; border-radius: 8px; border: 1px solid var(--border); background: var(--surface-alt); color: var(--text-muted); display: flex; align-items: center; justify-content: center; }
+    .cal-nav button:hover { border-color: var(--primary); color: var(--primary); }
+    .cal-month-label { font-weight: 700; font-size: 0.9rem; color: var(--text); min-width: 130px; text-align: center; }
+
+    .cal-legend { display: flex; gap: 14px; flex-wrap: wrap; margin-bottom: 12px; font-size: 0.74rem; color: var(--text-muted); }
+    .cal-legend span { display: inline-flex; align-items: center; gap: 5px; }
+    .legend-dot { width: 10px; height: 10px; border-radius: 3px; display: inline-block; }
+    .legend-dot.full { background: var(--danger); }
+    .legend-dot.half { background: var(--warning); }
+    .legend-dot.off { background: var(--info); }
+
+    .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; }
+    .cal-dow { text-align: center; font-size: 0.68rem; font-weight: 700; color: var(--text-light); text-transform: uppercase; padding-bottom: 4px; }
+    .cal-day { position: relative; min-height: 64px; border-radius: var(--radius-sm); border: 1.5px solid var(--border); background: var(--surface-alt); padding: 6px 7px; cursor: pointer; transition: var(--transition); }
+    .cal-day:hover { border-color: var(--primary); box-shadow: var(--shadow-sm); }
+    .cal-day.blank { background: transparent; border-color: transparent; cursor: default; }
+    .cal-day.today { border-color: var(--gold); box-shadow: 0 0 0 2px rgba(201,162,39,0.25); }
+    .cal-day-num { font-size: 0.78rem; font-weight: 700; color: var(--text); }
+    .cal-day.marked-Full { background: var(--danger-bg); }
+    .cal-day.marked-Half { background: var(--warning-bg); }
+    .cal-day.marked-Off { background: var(--info-bg); }
+    .cal-day-tag { position: absolute; bottom: 5px; left: 7px; right: 7px; font-size: 0.62rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.3px; }
+    .cal-day.marked-Full .cal-day-tag { color: var(--danger); }
+    .cal-day.marked-Half .cal-day-tag { color: var(--warning); }
+    .cal-day.marked-Off .cal-day-tag { color: var(--info); }
+
+    .cal-summary-strip { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 1.1rem; padding-top: 1rem; border-top: 1px solid var(--border); }
+    .cal-summary-chip { flex: 1; min-width: 110px; background: var(--surface-alt); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 0.6rem 0.8rem; text-align: center; }
+    .cal-summary-chip .val { font-size: 1.1rem; font-weight: 800; color: var(--primary); font-family: 'Playfair Display', serif; }
+    .cal-summary-chip .lbl { font-size: 0.66rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.3px; font-weight: 600; margin-top: 2px; }
+
+    /* Report toolbar + table */
+    .records-toolbar { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); box-shadow: var(--shadow-sm); padding: 1rem 1.3rem; margin-bottom: 18px; }
+    .records-title { font-family: 'Playfair Display', serif; font-size: 1.05rem; font-weight: 700; color: var(--primary); display: flex; align-items: center; gap: 8px; }
+    .records-title i { color: var(--gold); }
+    .records-meta { font-size: 0.76rem; color: var(--text-light); font-weight: 500; margin-left: 4px; }
+    .toolbar-btns { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .toolbar-select, .toolbar-input { padding: 0.5rem 0.7rem; border-radius: 999px; font-size: 0.78rem; font-weight: 700; border: 1.5px solid var(--border); background: var(--surface-alt); color: var(--text-muted); font-family: inherit; }
+    .search-wrap { position: relative; }
+    .search-wrap i { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: var(--text-light); font-size: 0.8rem; }
+    .search-wrap input { padding: 0.5rem 0.8rem 0.5rem 2.1rem; border-radius: 999px; border: 1.5px solid var(--border); background: var(--surface-alt); font-size: 0.8rem; font-family: inherit; color: var(--text); min-width: 170px; }
+    .search-wrap input:focus { outline: none; border-color: var(--primary); background: #fff; }
+    .pill-btn { padding: 0.5rem 0.85rem; border-radius: 999px; font-size: 0.78rem; font-weight: 700; border: 1.5px solid var(--border); background: var(--surface-alt); color: var(--text-muted); display: flex; align-items: center; gap: 6px; transition: var(--transition); }
+    .pill-btn:hover { border-color: var(--primary); color: var(--primary); }
+    .pill-btn.active-sort { border-color: var(--primary); color: var(--primary); background: rgba(26,46,90,0.06); }
+
+    /* Report range toggle: Month vs Full Year */
+    .range-toggle { display: flex; align-items: center; border: 1.5px solid var(--border); border-radius: 999px; padding: 2px; background: var(--surface-alt); }
+    .range-toggle button { padding: 0.42rem 0.75rem; border-radius: 999px; font-size: 0.76rem; font-weight: 700; border: none; background: transparent; color: var(--text-muted); cursor: pointer; transition: var(--transition); font-family: inherit; }
+    .range-toggle button.active { background: var(--primary); color: #fff; }
+
+    .table-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); box-shadow: var(--shadow-sm); overflow: hidden; }
+    .table-scroll { overflow-x: auto; }
+    table.leave-table { width: 100%; border-collapse: collapse; min-width: 900px; }
+    .leave-table th { text-align: left; font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.4px; color: var(--text-light); font-weight: 700; padding: 0.75rem 1.1rem; background: var(--surface-alt); border-bottom: 1px solid var(--border); white-space: nowrap; cursor: pointer; user-select: none; }
+    .leave-table th i { margin-left: 4px; font-size: 0.65rem; color: var(--text-light); }
+    .leave-table td { padding: 0.75rem 1.1rem; border-bottom: 1px solid var(--border); font-size: 0.84rem; vertical-align: middle; }
+    .leave-table tbody tr:hover { background: var(--surface-alt); cursor: pointer; }
+    .leave-table tbody tr:last-child td { border-bottom: none; }
+    .empty-state { text-align: center; color: var(--text-light); padding: 2.4rem 1rem; font-size: 0.9rem; }
+    .num-cell { font-weight: 700; color: var(--primary); text-align: center; }
+    .total-cell { font-weight: 800; color: var(--danger); text-align: center; }
+
+    /* Mark leave modal */
+    .modal-overlay { position: fixed; inset: 0; background: rgba(15,31,64,0.55); display: none; align-items: center; justify-content: center; z-index: 3000; padding: 20px; }
+    .modal-overlay.active { display: flex; }
+    .modal-box { background: var(--surface); border-radius: var(--radius-lg); width: 100%; max-width: 420px; box-shadow: var(--shadow-lg); padding: 1.6rem; position: relative; }
+    .modal-close { position: absolute; top: 14px; right: 14px; width: 32px; height: 32px; border-radius: 50%; border: none; background: var(--surface-alt); color: var(--text-muted); display: flex; align-items: center; justify-content: center; }
+    .modal-title-row { font-family: 'Playfair Display', serif; font-size: 1.1rem; color: var(--primary); font-weight: 700; margin-bottom: 4px; display: flex; align-items: center; gap: 8px; }
+    .modal-title-row i { color: var(--gold); }
+    .modal-sub-row { font-size: 0.8rem; color: var(--text-muted); margin-bottom: 1.3rem; }
+
+    .leave-type-options { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 1rem; }
+    .leave-type-opt { padding: 0.8rem 0.5rem; border-radius: var(--radius-sm); border: 1.5px solid var(--border); background: var(--surface-alt); text-align: center; cursor: pointer; transition: var(--transition); }
+    .leave-type-opt i { display: block; font-size: 1.1rem; margin-bottom: 5px; }
+    .leave-type-opt span { font-size: 0.76rem; font-weight: 700; }
+    .leave-type-opt.full i, .leave-type-opt.full span { color: var(--danger); }
+    .leave-type-opt.half i, .leave-type-opt.half span { color: var(--warning); }
+    .leave-type-opt.off i, .leave-type-opt.off span { color: var(--info); }
+    .leave-type-opt.selected.full { background: var(--danger-bg); border-color: var(--danger); }
+    .leave-type-opt.selected.half { background: var(--warning-bg); border-color: var(--warning); }
+    .leave-type-opt.selected.off { background: var(--info-bg); border-color: var(--info); }
+
+    .modal-field { margin-bottom: 1rem; }
+    .modal-field label { display: block; font-size: 0.8rem; font-weight: 700; color: var(--text); margin-bottom: 5px; }
+    .modal-field textarea { width: 100%; padding: 0.65rem 0.9rem; border-radius: var(--radius-sm); border: 1.5px solid var(--border); font-family: inherit; font-size: 0.87rem; background: var(--surface-alt); color: var(--text); resize: vertical; min-height: 60px; }
+
+    .modal-actions { display: flex; gap: 8px; margin-top: 0.4rem; flex-wrap: wrap; }
+    .btn-modal { flex: 1; min-width: 100px; padding: 0.7rem; border-radius: var(--radius-sm); font-weight: 700; font-size: 0.83rem; border: none; display: flex; align-items: center; justify-content: center; gap: 7px; }
+    .btn-modal.primary { background: var(--primary); color: #fff; }
+    .btn-modal.primary:hover { background: var(--primary-light); }
+    .btn-modal.ghost { background: var(--surface-alt); color: var(--text); border: 1.5px solid var(--border); }
+    .btn-modal.ghost:hover { color: var(--danger); border-color: var(--danger); }
+
+    .toast-container { position: fixed; top: 20px; right: 20px; z-index: 4000; display: flex; flex-direction: column; gap: 8px; }
+    .toast { padding: 0.8rem 1.2rem; border-radius: var(--radius-sm); font-size: 0.84rem; font-weight: 600; display: flex; align-items: center; gap: 8px; box-shadow: var(--shadow-md); animation: toastIn 0.3s ease-out; max-width: 360px; }
+    .toast.success { background: #d4edda; color: #155724; border: 1px solid #c3e6cb; }
+    .toast.info { background: #d1ecf1; color: #0c5460; border: 1px solid #bee5eb; }
+    @keyframes toastIn { from { opacity: 0; transform: translateX(40px); } to { opacity: 1; transform: translateX(0); } }
+    @keyframes toastOut { from { opacity: 1; transform: translateX(0); } to { opacity: 0; transform: translateX(40px); } }
+
+    @media (max-width: 1100px) {
+        .kpi-row { grid-template-columns: repeat(2, 1fr); }
+        .cal-row { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 560px) {
+        .kpi-row { grid-template-columns: 1fr; }
+        .cal-day { min-height: 50px; }
+    }
+</style>
+</head>
+<body>
+<div id="bmc-portal-bar" style="background:#0f1f40;color:#fff;padding:9px 18px;font-family:Inter,Arial,sans-serif;font-size:0.82rem;display:flex;align-items:center;justify-content:space-between;gap:12px;position:relative;z-index:500;">
+  <a href="../../dashboard.html" style="color:#e8bf45;text-decoration:none;font-weight:600;display:flex;align-items:center;gap:6px;">&larr; Back to Staff Dashboard</a>
+  <span id="bmc-portal-user" style="opacity:0.85;"></span>
+</div>
+<script>document.addEventListener("DOMContentLoaded",function(){try{var s=JSON.parse(sessionStorage.getItem("bmc_staff_session")||"null");var el=document.getElementById("bmc-portal-user");if(s&&el)el.textContent=s.username+" · "+s.role+" · Batticaloa MC Staff Portal";}catch(e){}});</script>
+
+<div class="toast-container" id="toastContainer"></div>
+
+<div class="topbar">
+    <span><i class="fas fa-map-marker-alt"></i> Batticaloa Municipal Council &mdash; Staff Portal</span>
+    <span><i class="fas fa-clock"></i> <span id="datetime">--</span></span>
+</div>
+
+<div class="header-container">
+    <div class="logo-container">
+        <div class="logo"><img src="https://batticaloa.mc.gov.lk/wp-content/uploads/2025/01/cropped-logo-1-150x150.png" alt="MC Logo" onerror="this.parentElement.textContent='BMC'"></div>
+        <div class="council-name">
+            Leave Management
+            <span>Staff Leave Calendar &amp; Reports</span>
+        </div>
+    </div>
+    <div class="header-right">
+        <a href="../HRM/index.html" class="home-button" style="background:rgba(255,255,255,0.1);color:#fff;"><i class="fas fa-users-gear"></i> Staff Management</a>
+        <a href="../../dashboard.html" class="home-button"><i class="fas fa-home"></i> Home</a>
+    </div>
+</div>
+
+<div class="shell">
+
+    <!-- KPI row -->
+    <div class="kpi-row">
+        <div class="kpi-card c1"><div class="kpi-icon"><i class="fas fa-users"></i></div><div><div class="kpi-value" id="kpiTotalStaff">0</div><div class="kpi-label">Active Staff</div></div></div>
+        <div class="kpi-card c2"><div class="kpi-icon"><i class="fas fa-person-walking-arrow-right"></i></div><div><div class="kpi-value" id="kpiOnLeaveToday">0</div><div class="kpi-label">On Leave Today</div></div></div>
+        <div class="kpi-card c3"><div class="kpi-icon"><i class="fas fa-calendar-week"></i></div><div><div class="kpi-value" id="kpiLeaveMonth">0</div><div class="kpi-label">Leave Days This Month</div></div></div>
+        <div class="kpi-card c4"><div class="kpi-icon"><i class="fas fa-calendar-xmark"></i></div><div><div class="kpi-value" id="kpiOffMonth">0</div><div class="kpi-label">Off Days This Month</div></div></div>
+    </div>
+
+    <!-- Directory + Calendar -->
+    <div class="cal-row">
+        <aside class="panel">
+            <div class="panel-title"><i class="fas fa-address-book"></i> Staff Directory</div>
+            <div class="dir-search"><i class="fas fa-search"></i><input type="text" id="dirSearch" placeholder="Search staff name"></div>
+            <select class="dir-filter" id="dirPostFilter"><option value="all">All Posts</option></select>
+            <ul class="dir-list" id="dirList"></ul>
+        </aside>
+
+        <section class="panel" id="calPanel">
+            <div class="cal-empty" id="calEmptyState">
+                <i class="fas fa-calendar-day"></i>
+                Select a staff member from the directory to view and mark their leave calendar.
+            </div>
+
+            <div id="calContent" style="display:none;">
+                <div class="cal-staff-header">
+                    <div>
+                        <div class="cal-staff-name" id="calStaffName">&mdash;</div>
+                        <div class="cal-staff-meta" id="calStaffMeta">&mdash;</div>
+                    </div>
+                    <div class="cal-nav">
+                        <button type="button" id="btnPrevMonth" title="Previous month"><i class="fas fa-chevron-left"></i></button>
+                        <span class="cal-month-label" id="calMonthLabel">&mdash;</span>
+                        <button type="button" id="btnNextMonth" title="Next month"><i class="fas fa-chevron-right"></i></button>
+                    </div>
+                </div>
+
+                <div class="cal-legend">
+                    <span><span class="legend-dot full"></span> Full Day</span>
+                    <span><span class="legend-dot half"></span> Half Day</span>
+                    <span><span class="legend-dot off"></span> Off</span>
+                    <span style="margin-left:auto;color:var(--text-light);"><i class="fas fa-circle-info"></i> Click a date to mark leave</span>
+                </div>
+
+                <div class="cal-grid" id="calGrid"></div>
+
+                <div class="cal-summary-strip" id="calSummaryStrip"></div>
+            </div>
+        </section>
+    </div>
+
+    <!-- Leave Report -->
+    <div class="records-toolbar">
+        <div>
+            <span class="records-title"><i class="fas fa-chart-column"></i> Leave Report</span>
+            <span class="records-meta" id="reportMeta"></span>
+        </div>
+        <div class="toolbar-btns">
+            <div class="search-wrap"><i class="fas fa-search"></i><input type="text" id="reportSearch" placeholder="Search staff name"></div>
+            <select class="toolbar-select" id="reportPostFilter"><option value="all">All Posts</option></select>
+            <div class="range-toggle" id="reportRangeToggle">
+                <button type="button" class="active" data-range="month">Month</button>
+                <button type="button" data-range="year">Full Year</button>
+            </div>
+            <input type="month" class="toolbar-input" id="reportMonth">
+            <select class="toolbar-select" id="reportYear" style="display:none;"></select>
+            <button class="pill-btn" id="btnSortDir" title="Toggle sort direction"><i class="fas fa-arrow-down-a-z"></i> <span id="sortDirLabel">Ascending</span></button>
+            <button class="pill-btn" id="btnResetFilters"><i class="fas fa-rotate-left"></i> Reset</button>
+            <button class="pill-btn" id="btnExportReport"><i class="fas fa-download"></i> Get Leave Report</button>
+        </div>
+    </div>
+
+    <div class="table-card">
+        <div class="table-scroll">
+            <table class="leave-table">
+                <thead>
+                    <tr>
+                        <th data-sort="name">Staff Name <i class="fas fa-sort"></i></th>
+                        <th data-sort="post">Post <i class="fas fa-sort"></i></th>
+                        <th data-sort="full">Full Days <i class="fas fa-sort"></i></th>
+                        <th data-sort="half">Half Days <i class="fas fa-sort"></i></th>
+                        <th data-sort="off">Off Days <i class="fas fa-sort"></i></th>
+                        <th data-sort="total">Total Leave <i class="fas fa-sort"></i></th>
+                    </tr>
+                </thead>
+                <tbody id="reportBody"></tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- Mark leave modal -->
+<div class="modal-overlay" id="modalMark">
+    <div class="modal-box">
+        <button class="modal-close" id="markClose">&times;</button>
+        <div class="modal-title-row"><i class="fas fa-calendar-day"></i> Mark Leave</div>
+        <div class="modal-sub-row" id="markSubLabel">&mdash;</div>
+
+        <div class="leave-type-options">
+            <div class="leave-type-opt full" data-type="Full"><i class="fas fa-sun"></i><span>Full Day</span></div>
+            <div class="leave-type-opt half" data-type="Half"><i class="fas fa-adjust"></i><span>Half Day</span></div>
+            <div class="leave-type-opt off" data-type="Off"><i class="fas fa-moon"></i><span>Off</span></div>
+        </div>
+
+        <div class="modal-field">
+            <label for="markNote">Note (optional)</label>
+            <textarea id="markNote" placeholder="e.g., casual leave, medical, approved by..."></textarea>
+        </div>
+
+        <div class="modal-actions">
+            <button class="btn-modal primary" id="btnSaveMark"><i class="fas fa-check"></i> Save</button>
+            <button class="btn-modal ghost" id="btnClearMark"><i class="fas fa-eraser"></i> Clear Mark</button>
+        </div>
+    </div>
+</div>
+
+<script src="../../assets/session.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

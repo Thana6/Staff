@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Right to Information Request - Batticaloa Municipal Council</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+<style>
+    :root {
+        --primary: #1a2e5a;
+        --primary-dark: #0f1f40;
+        --primary-light: #243d7a;
+        --gold: #c9a227;
+        --gold-light: #e8bf45;
+        --gold-pale: #fef9ec;
+        --success: #2e7d4f;
+        --success-bg: rgba(46,125,79,0.08);
+        --danger: #c0392b;
+        --danger-bg: rgba(192,57,43,0.08);
+        --warning: #e67e22;
+        --warning-bg: rgba(230,126,34,0.08);
+        --info: #2980b9;
+        --info-bg: rgba(41,128,185,0.08);
+        --purple: #6c4fa1;
+        --purple-bg: rgba(108,79,161,0.08);
+        --bg: #f0f4f8;
+        --surface: #ffffff;
+        --surface-alt: #f7f9fc;
+        --border: #dde3ef;
+        --text: #1a2e5a;
+        --text-muted: #5a6a85;
+        --text-light: #8a96ab;
+        --shadow-sm: 0 1px 3px rgba(26,46,90,0.08);
+        --shadow: 0 4px 14px rgba(26,46,90,0.12);
+        --shadow-lg: 0 16px 48px rgba(26,46,90,0.18);
+        --radius-sm: 6px;
+        --radius: 10px;
+        --radius-lg: 16px;
+        --radius-xl: 20px;
+        --transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+        font-family: 'Inter', sans-serif; background: var(--bg); color: var(--text);
+        min-height: 100vh; display: flex; flex-direction: column; align-items: center;
+    }
+    a { color: inherit; }
+    button { font-family: inherit; cursor: pointer; }
+
+    .topbar {
+        width: 100%; max-width: 900px; background: var(--primary-dark); color: rgba(255,255,255,0.75);
+        font-size: 0.78rem; letter-spacing: 0.3px; padding: 0.5rem 1.4rem;
+        display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap;
+    }
+    .topbar i { color: var(--gold); margin-right: 4px; }
+
+    .header-container {
+        width: 100%; max-width: 900px; background: var(--primary); box-shadow: var(--shadow); padding: 1.1rem 1.4rem;
+        display: flex; align-items: center; gap: 14px; border-bottom: 3px solid var(--gold);
+    }
+    .logo { height: 56px; width: 56px; object-fit: contain; border-radius: 50%; background: white; padding: 4px; box-shadow: 0 0 0 3px var(--gold); display: flex; align-items: center; justify-content: center; overflow: hidden; flex-shrink: 0; }
+    .logo img { width: 100%; height: 100%; object-fit: cover; }
+    .council-name { font-family: 'Playfair Display', serif; font-size: 1.25rem; font-weight: 700; color: #fff; line-height: 1.3; }
+    .council-name span { color: var(--gold-light); display: block; font-size: 0.8rem; font-family: 'Inter', sans-serif; font-weight: 400; letter-spacing: 0.5px; text-transform: uppercase; }
+
+    .container { max-width: 900px; width: 100%; padding: 24px 16px 60px; }
+
+    .card-banner {
+        background: var(--surface); border-radius: var(--radius-xl); box-shadow: var(--shadow);
+        padding: 1.8rem 2rem; margin-bottom: 22px; text-align: center;
+    }
+    .card-banner i { font-size: 2rem; color: var(--gold); margin-bottom: 10px; }
+    .card-banner h1 { font-family: 'Playfair Display', serif; font-size: 1.5rem; color: var(--primary-dark); margin-bottom: 6px; }
+    .gold-rule { width: 60px; height: 3px; background: var(--gold); margin: 10px auto; border-radius: 2px; }
+    .card-banner p { color: var(--text-muted); font-size: 0.92rem; max-width: 560px; margin: 0 auto; }
+
+    .tabs { display: flex; gap: 8px; margin-bottom: 18px; }
+    .tab-btn {
+        flex: 1; padding: 0.8rem; border-radius: var(--radius); border: 1.5px solid var(--border); background: var(--surface);
+        color: var(--text-muted); font-weight: 700; font-size: 0.88rem; display: flex; align-items: center; justify-content: center; gap: 8px;
+        transition: var(--transition);
+    }
+    .tab-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+
+    .panel { background: var(--surface); border-radius: var(--radius-xl); box-shadow: var(--shadow); padding: 1.8rem 2rem; }
+    .panel.hidden { display: none; }
+
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    .form-field { margin-bottom: 1.1rem; }
+    .form-field label { display: block; font-size: 0.82rem; font-weight: 700; color: var(--text); margin-bottom: 6px; }
+    .form-field .req { color: var(--danger); }
+    .form-field input, .form-field textarea, .form-field select {
+        width: 100%; padding: 0.75rem 1rem; border-radius: var(--radius-sm); border: 1.5px solid var(--border);
+        font-family: inherit; font-size: 0.9rem; color: var(--text); background: var(--surface-alt); transition: var(--transition);
+    }
+    .form-field textarea { resize: vertical; min-height: 90px; }
+    .form-field input:focus, .form-field textarea:focus, .form-field select:focus { outline: none; border-color: var(--primary); background: #fff; box-shadow: 0 0 0 3px rgba(26,46,90,0.10); }
+    .form-field .field-hint { font-size: 0.74rem; color: var(--text-light); margin-top: 4px; }
+
+    .delivery-options { display: flex; gap: 12px; }
+    .delivery-option {
+        flex: 1; border: 1.5px solid var(--border); border-radius: var(--radius); padding: 0.9rem; cursor: pointer;
+        display: flex; align-items: center; gap: 10px; transition: var(--transition); background: var(--surface-alt);
+    }
+    .delivery-option input { width: 18px; height: 18px; accent-color: var(--primary); }
+    .delivery-option i { font-size: 1.1rem; color: var(--text-muted); }
+    .delivery-option.selected { border-color: var(--primary); background: rgba(26,46,90,0.05); }
+    .delivery-option.selected i { color: var(--primary); }
+    .delivery-option .do-label { font-weight: 700; font-size: 0.88rem; color: var(--text); }
+    .delivery-option .do-sub { font-size: 0.74rem; color: var(--text-light); }
+
+    .digital-note {
+        display: flex; align-items: flex-start; gap: 10px; background: var(--info-bg); color: #184d6e;
+        border: 1px solid rgba(41,128,185,0.25); border-radius: var(--radius-sm); padding: 0.8rem 1rem;
+        font-size: 0.82rem; margin-bottom: 1.2rem; line-height: 1.5;
+    }
+    .digital-note i { color: var(--info); margin-top: 2px; }
+
+    .submit-btn {
+        width: 100%; padding: 0.9rem; border: none; border-radius: var(--radius); background: var(--primary); color: #fff;
+        font-weight: 700; font-size: 0.95rem; display: flex; align-items: center; justify-content: center; gap: 8px; transition: var(--transition);
+    }
+    .submit-btn:hover { background: var(--primary-light); box-shadow: var(--shadow); }
+
+    .confirm-wrap { text-align: center; padding: 1rem 0; }
+    .confirm-wrap i.big-check { font-size: 3rem; color: var(--success); margin-bottom: 14px; }
+    .confirm-wrap h2 { font-family: 'Playfair Display', serif; color: var(--primary-dark); font-size: 1.3rem; margin-bottom: 8px; }
+    .confirm-wrap p { color: var(--text-muted); font-size: 0.9rem; margin-bottom: 18px; }
+    .ref-box {
+        display: inline-flex; flex-direction: column; gap: 4px; background: var(--gold-pale); border: 1.5px dashed var(--gold);
+        border-radius: var(--radius); padding: 1rem 2rem; margin-bottom: 20px;
+    }
+    .ref-box .ref-label { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.5px; color: #8a6d10; font-weight: 700; }
+    .ref-box .ref-value { font-family: 'Inter', monospace; font-size: 1.4rem; font-weight: 800; color: var(--primary-dark); }
+    .confirm-actions { display: flex; gap: 10px; justify-content: center; flex-wrap: wrap; }
+    .btn-secondary {
+        padding: 0.75rem 1.4rem; border-radius: var(--radius); border: 1.5px solid var(--border); background: var(--surface-alt);
+        color: var(--text); font-weight: 700; font-size: 0.86rem; display: inline-flex; align-items: center; gap: 8px;
+    }
+    .btn-secondary:hover { border-color: var(--primary); color: var(--primary); }
+
+    /* Track panel */
+    .track-form { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 1.4rem; }
+    .track-form .form-field { flex: 1; min-width: 180px; margin-bottom: 0; }
+    .track-btn { padding: 0.75rem 1.4rem; border: none; border-radius: var(--radius-sm); background: var(--primary); color: #fff; font-weight: 700; align-self: flex-end; }
+    .track-btn:hover { background: var(--primary-light); }
+
+    .track-result { border: 1px solid var(--border); border-radius: var(--radius); padding: 1.2rem 1.4rem; background: var(--surface-alt); }
+    .track-result .tr-ref { font-family: 'Inter', monospace; font-weight: 800; color: var(--primary); font-size: 1.05rem; margin-bottom: 6px; }
+    .badge { display: inline-flex; align-items: center; gap: 5px; padding: 4px 12px; border-radius: 20px; font-size: 0.74rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.3px; }
+    .badge.st-info { background: var(--info-bg); color: var(--info); }
+    .badge.st-purple { background: var(--purple-bg); color: var(--purple); }
+    .badge.st-warning { background: var(--warning-bg); color: var(--warning); }
+    .badge.st-gold { background: var(--gold-pale); color: #8a6d10; }
+    .badge.st-success { background: var(--success-bg); color: var(--success); }
+    .badge.st-danger { background: var(--danger-bg); color: var(--danger); }
+    .track-result .tr-desc { color: var(--text-muted); font-size: 0.85rem; margin-top: 10px; line-height: 1.5; }
+    .track-result .tr-updated { color: var(--text-light); font-size: 0.76rem; margin-top: 8px; }
+    .track-error { color: var(--danger); font-size: 0.86rem; text-align: center; padding: 1rem; }
+
+    footer {
+        margin-top: auto; text-align: center; width: 100%; max-width: 900px;
+        background: var(--primary-dark); color: rgba(255,255,255,0.6);
+        border-radius: var(--radius-xl); padding: 1.2rem; font-size: 0.8rem; margin-bottom: 20px;
+    }
+    footer strong { color: var(--gold-light); }
+
+    @media (max-width: 700px) {
+        .form-row { grid-template-columns: 1fr; }
+        .delivery-options { flex-direction: column; }
+        .header-container { border-radius: 0; }
+        .topbar { border-radius: 0; }
+    }
+</style>
+</head>
+<body>
+
+<div class="topbar">
+    <span><i class="fas fa-map-marker-alt"></i> Batticaloa Municipal Council, Eastern Province, Sri Lanka</span>
+    <span><i class="fas fa-lock"></i> Digital Service Only</span>
+</div>
+<div class="header-container">
+    <div class="logo"><img src="https://batticaloa.mc.gov.lk/wp-content/uploads/2025/01/cropped-logo-1-150x150.png" alt="MC Logo" onerror="this.parentElement.textContent='BMC'"></div>
+    <div class="council-name">
+        Right to Information (RTI)
+        <span>Request Council Documents Online</span>
+    </div>
+</div>
+
+<div class="container">
+
+    <div class="card-banner">
+        <i class="fas fa-file-circle-question"></i>
+        <h1>Request a Council Document</h1>
+        <div class="gold-rule"></div>
+        <p>Submit a Right to Information request below. Approved documents are delivered digitally &mdash; by WhatsApp or Email only. There is no postal or in-person collection through this service.</p>
+    </div>
+
+    <div class="tabs">
+        <button class="tab-btn active" id="tabNew"><i class="fas fa-file-pen"></i> New Request</button>
+        <button class="tab-btn" id="tabTrack"><i class="fas fa-magnifying-glass"></i> Track My Request</button>
+    </div>
+
+    <!-- New request form -->
+    <div class="panel" id="panelNew">
+        <div class="digital-note"><i class="fas fa-circle-info"></i> <span>This is a <strong>digital-only</strong> service. Your requested document, once approved, will be sent to the WhatsApp number or email address you provide below &mdash; please double-check them before submitting.</span></div>
+
+        <form id="rtiForm">
+            <div class="form-row">
+                <div class="form-field">
+                    <label for="r-name">Full Name <span class="req">*</span></label>
+                    <input type="text" id="r-name" placeholder="e.g., S. Kumaraswamy" required>
+                </div>
+                <div class="form-field">
+                    <label for="r-nic">NIC / ID Number <span class="req">*</span></label>
+                    <input type="text" id="r-nic" placeholder="e.g., 200012345678" required>
+                </div>
+            </div>
+
+            <div class="form-row">
+                <div class="form-field">
+                    <label for="r-phone">WhatsApp Number <span class="req">*</span></label>
+                    <input type="tel" id="r-phone" placeholder="e.g., +94771234567" required>
+                </div>
+                <div class="form-field">
+                    <label for="r-email">Email Address <span id="emailReq" class="req" style="display:none;">*</span></label>
+                    <input type="email" id="r-email" placeholder="e.g., name@example.com">
+                </div>
+            </div>
+
+            <div class="form-field">
+                <label for="r-address">Address <span class="field-hint" style="display:inline;">(optional)</span></label>
+                <input type="text" id="r-address" placeholder="Your postal address, for reference only">
+            </div>
+
+            <div class="form-field">
+                <label for="r-doc">Document / Information Requested <span class="req">*</span></label>
+                <textarea id="r-doc" placeholder="Describe the document or information you are requesting from the Council" required></textarea>
+            </div>
+
+            <div class="form-field">
+                <label>Preferred Delivery Method <span class="req">*</span></label>
+                <div class="delivery-options">
+                    <label class="delivery-option" id="optWhatsapp">
+                        <input type="radio" name="delivery" value="WhatsApp" checked>
+                        <i class="fab fa-whatsapp"></i>
+                        <span><span class="do-label">WhatsApp</span><br><span class="do-sub">Sent to the number above</span></span>
+                    </label>
+                    <label class="delivery-option" id="optEmail">
+                        <input type="radio" name="delivery" value="Email">
+                        <i class="fas fa-envelope"></i>
+                        <span><span class="do-label">Email</span><br><span class="do-sub">Sent to the address above</span></span>
+                    </label>
+                </div>
+            </div>
+
+            <button type="submit" class="submit-btn"><i class="fas fa-paper-plane"></i> Submit Request</button>
+        </form>
+
+        <!-- Confirmation (shown after submit) -->
+        <div class="confirm-wrap" id="confirmWrap" style="display:none;">
+            <i class="fas fa-circle-check big-check"></i>
+            <h2>Request Submitted</h2>
+            <p>Keep your reference number below &mdash; you'll need it (with your NIC) to track your request.</p>
+            <div class="ref-box">
+                <span class="ref-label">Reference Number</span>
+                <span class="ref-value" id="confirmRef">&mdash;</span>
+            </div>
+            <div class="confirm-actions">
+                <button class="btn-secondary" id="btnTrackThis"><i class="fas fa-magnifying-glass"></i> Track This Request</button>
+                <button class="btn-secondary" id="btnNewAnother"><i class="fas fa-plus"></i> Submit Another</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Track request -->
+    <div class="panel hidden" id="panelTrack">
+        <div class="track-form">
+            <div class="form-field">
+                <label for="t-ref">Reference Number</label>
+                <input type="text" id="t-ref" placeholder="e.g., RTI/001/2026">
+            </div>
+            <div class="form-field">
+                <label for="t-nic">NIC / ID Number</label>
+                <input type="text" id="t-nic" placeholder="As used when submitting">
+            </div>
+            <button class="track-btn" id="btnTrackSearch"><i class="fas fa-magnifying-glass"></i> Check Status</button>
+        </div>
+        <div id="trackResultWrap"></div>
+    </div>
+
+</div>
+
+<footer>
+    <strong>Batticaloa Municipal Council</strong> &copy; 2026 &mdash; Right to Information Service<br>
+    All requests are logged and reviewed by council staff.
+</footer>
+
+<script>
+    const STATUS_COLOR = {
+        'Request Received': 'info',
+        'Under Review': 'purple',
+        'Additional Information Required': 'warning',
+        'Document Ready': 'gold',
+        'Sent to Requester': 'success',
+        'Rejected': 'danger',
+    };
+    const STATUS_MESSAGE = {
+        'Request Received': 'Your request has been received and is in the queue for review.',
+        'Under Review': 'A council officer is currently reviewing your request.',
+        'Additional Information Required': 'Council staff need more information from you. Please expect contact via your WhatsApp number or email.',
+        'Document Ready': 'Your document has been prepared and is about to be sent.',
+        'Sent to Requester': 'Your document has been sent to your chosen delivery method. Please check WhatsApp or Email.',
+        'Rejected': 'This request could not be fulfilled. Contact the Council office for details.',
+    };
+
+    function loadRequests() {
+        try { return JSON.parse(localStorage.getItem('bmc_rti_requests') || '[]'); } catch (e) { return []; }
+    }
+    function saveRequests(list) {
+        localStorage.setItem('bmc_rti_requests', JSON.stringify(list));
+    }
+    function uid() { return 'r' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7); }
+
+    function nextRefNumber(list) {
+        const year = new Date().getFullYear();
+        const countThisYear = list.filter((r) => r.refNumber.endsWith('/' + year)).length;
+        return `RTI/${String(countThisYear + 1).padStart(3, '0')}/${year}`;
+    }
+
+    /* ---------- Tabs ---------- */
+    const tabNew = document.getElementById('tabNew');
+    const tabTrack = document.getElementById('tabTrack');
+    const panelNew = document.getElementById('panelNew');
+    const panelTrack = document.getElementById('panelTrack');
+    function showTab(which) {
+        const isNew = which === 'new';
+        tabNew.classList.toggle('active', isNew);
+        tabTrack.classList.toggle('active', !isNew);
+        panelNew.classList.toggle('hidden', !isNew);
+        panelTrack.classList.toggle('hidden', isNew);
+    }
+    tabNew.addEventListener('click', () => showTab('new'));
+    tabTrack.addEventListener('click', () => showTab('track'));
+
+    /* ---------- Delivery method toggle ---------- */
+    const optWhatsapp = document.getElementById('optWhatsapp');
+    const optEmail = document.getElementById('optEmail');
+    const emailInput = document.getElementById('r-email');
+    const emailReqMark = document.getElementById('emailReq');
+    function syncDeliverySelection() {
+        const method = document.querySelector('input[name="delivery"]:checked').value;
+        optWhatsapp.classList.toggle('selected', method === 'WhatsApp');
+        optEmail.classList.toggle('selected', method === 'Email');
+        emailInput.required = method === 'Email';
+        emailReqMark.style.display = method === 'Email' ? 'inline' : 'none';
+    }
+    document.querySelectorAll('input[name="delivery"]').forEach((r) => r.addEventListener('change', syncDeliverySelection));
+    syncDeliverySelection();
+
+    /* ---------- Submit new request ---------- */
+    const rtiForm = document.getElementById('rtiForm');
+    const confirmWrap = document.getElementById('confirmWrap');
+    rtiForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const list = loadRequests();
+        const now = new Date().toISOString();
+        const refNumber = nextRefNumber(list);
+        const record = {
+            id: uid(),
+            refNumber,
+            name: document.getElementById('r-name').value.trim(),
+            nic: document.getElementById('r-nic').value.trim(),
+            phone: document.getElementById('r-phone').value.trim(),
+            email: document.getElementById('r-email').value.trim(),
+            address: document.getElementById('r-address').value.trim(),
+            documentRequest: document.getElementById('r-doc').value.trim(),
+            deliveryMethod: document.querySelector('input[name="delivery"]:checked').value,
+            status: 'Request Received',
+            responseNote: '',
+            submittedAt: now,
+            updatedAt: now,
+            history: [{ status: 'Request Received', at: now }],
+        };
+        list.push(record);
+        saveRequests(list);
+
+        document.getElementById('confirmRef').textContent = refNumber;
+        rtiForm.style.display = 'none';
+        document.querySelector('#panelNew .digital-note').style.display = 'none';
+        confirmWrap.style.display = 'block';
+    });
+
+    document.getElementById('btnNewAnother').addEventListener('click', () => {
+        rtiForm.reset();
+        syncDeliverySelection();
+        rtiForm.style.display = 'block';
+        document.querySelector('#panelNew .digital-note').style.display = 'flex';
+        confirmWrap.style.display = 'none';
+    });
+    document.getElementById('btnTrackThis').addEventListener('click', () => {
+        document.getElementById('t-ref').value = document.getElementById('confirmRef').textContent;
+        document.getElementById('t-nic').value = document.getElementById('r-nic').value;
+        showTab('track');
+        doTrackSearch();
+    });
+
+    /* ---------- Track request ---------- */
+    function doTrackSearch() {
+        const ref = document.getElementById('t-ref').value.trim().toUpperCase();
+        const nic = document.getElementById('t-nic').value.trim().toLowerCase();
+        const wrap = document.getElementById('trackResultWrap');
+        if (!ref || !nic) {
+            wrap.innerHTML = '<div class="track-error">Enter both your reference number and NIC to check status.</div>';
+            return;
+        }
+        const found = loadRequests().find((r) => r.refNumber.toUpperCase() === ref && r.nic.toLowerCase() === nic);
+        if (!found) {
+            wrap.innerHTML = '<div class="track-error"><i class="fas fa-triangle-exclamation"></i> No matching request found. Check your reference number and NIC.</div>';
+            return;
+        }
+        const colorClass = 'st-' + (STATUS_COLOR[found.status] || 'info');
+        wrap.innerHTML = `
+            <div class="track-result">
+                <div class="tr-ref">${found.refNumber}</div>
+                <span class="badge ${colorClass}">${found.status}</span>
+                <div class="tr-desc">${STATUS_MESSAGE[found.status] || ''}</div>
+                <div class="tr-updated">Last updated: ${new Date(found.updatedAt).toLocaleString('en-GB', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' })}</div>
+            </div>
+        `;
+    }
+    document.getElementById('btnTrackSearch').addEventListener('click', doTrackSearch);
+</script>
+</body>
+</html>

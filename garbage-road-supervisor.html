@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Health Supervisor Portal - Batticaloa Municipal Council</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+<style>
+    :root {
+        --primary: #1a2e5a; --primary-dark: #0f1f40; --primary-light: #243d7a;
+        --gold: #c9a227; --gold-light: #e8bf45; --gold-pale: #fef9ec;
+        --success: #2e7d4f; --success-bg: rgba(46,125,79,0.08);
+        --danger: #c0392b; --danger-bg: rgba(192,57,43,0.08);
+        --warning: #e67e22; --warning-bg: rgba(230,126,34,0.08);
+        --info: #2980b9; --info-bg: rgba(41,128,185,0.08);
+        --purple: #6c4fa1; --purple-bg: rgba(108,79,161,0.08);
+        --bg: #f0f4f8; --surface: #ffffff; --surface-alt: #f7f9fc; --border: #dde3ef;
+        --text: #1a2e5a; --text-muted: #5a6a85; --text-light: #8a96ab;
+        --shadow-sm: 0 1px 3px rgba(26,46,90,0.08); --shadow: 0 4px 14px rgba(26,46,90,0.12); --shadow-md: 0 8px 24px rgba(26,46,90,0.15);
+        --radius-sm: 6px; --radius: 10px; --radius-lg: 16px;
+        --transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: 'Inter', sans-serif; background: var(--bg); color: var(--text); line-height: 1.6; min-height: 100vh; }
+    a { color: inherit; }
+    button { font-family: inherit; cursor: pointer; }
+
+    /* ---------- Login screen ---------- */
+    body.login-mode {
+        display: flex; align-items: center; justify-content: center; padding: 24px; min-height: 100vh;
+        background: radial-gradient(1200px 700px at 15% -10%, rgba(201,162,39,0.10), transparent),
+                    linear-gradient(160deg, var(--primary-dark) 0%, var(--primary) 55%, #163257 100%);
+        position: relative; overflow: hidden;
+    }
+    body.login-mode::before, body.login-mode::after { content: ''; position: fixed; border-radius: 50%; filter: blur(90px); opacity: 0.35; pointer-events: none; }
+    body.login-mode::before { width: 520px; height: 520px; background: var(--gold); top: -160px; left: -140px; }
+    body.login-mode::after { width: 460px; height: 460px; background: #2f6f9e; bottom: -160px; right: -120px; }
+
+    .login-card { position: relative; z-index: 1; width: 100%; max-width: 400px; background: rgba(255,255,255,0.98); border-radius: var(--radius-lg); box-shadow: 0 30px 70px -20px rgba(8,20,40,0.5); padding: 2.4rem 2.2rem; }
+    .login-brand { display: flex; flex-direction: column; align-items: center; gap: 10px; margin-bottom: 1.8rem; text-align: center; }
+    .login-brand .mark { width: 62px; height: 62px; border-radius: 50%; background: var(--primary); border: 3px solid var(--gold); display: flex; align-items: center; justify-content: center; color: var(--gold-light); font-size: 1.5rem; }
+    .login-brand h1 { font-family: 'Playfair Display', serif; font-size: 1.15rem; color: var(--primary-dark); }
+    .login-brand p { margin: 2px 0 0; color: var(--text-muted); font-size: 0.82rem; }
+
+    .login-field { margin-bottom: 1.1rem; }
+    .login-field label { display: block; font-size: 0.78rem; font-weight: 700; color: var(--text); margin-bottom: 6px; text-transform: uppercase; letter-spacing: 0.4px; }
+    .login-field input { width: 100%; padding: 0.75rem 1rem; border-radius: 10px; border: 1.5px solid var(--border); background: var(--surface-alt); font-family: inherit; font-size: 0.92rem; color: var(--text); transition: var(--transition); }
+    .login-field input:focus { outline: none; border-color: var(--primary); background: #fff; box-shadow: 0 0 0 3px rgba(26,46,90,0.10); }
+    .login-error { background: var(--danger-bg); color: #7a241a; border: 1px solid rgba(192,57,43,0.25); padding: 0.7rem 1rem; border-radius: 10px; font-size: 0.84rem; margin-bottom: 1.1rem; display: none; align-items: center; gap: 8px; }
+    .login-error.visible { display: flex; }
+    .login-btn { width: 100%; padding: 0.85rem; border: none; border-radius: 10px; background: var(--primary); color: #fff; font-weight: 700; font-size: 0.92rem; display: flex; align-items: center; justify-content: center; gap: 8px; transition: var(--transition); }
+    .login-btn:hover { background: var(--primary-light); box-shadow: var(--shadow); transform: translateY(-1px); }
+    .login-hint { margin-top: 1.4rem; padding-top: 1.2rem; border-top: 1px dashed var(--border); font-size: 0.76rem; color: var(--text-light); text-align: center; line-height: 1.6; }
+    .login-hint strong { color: var(--text-muted); }
+
+    /* ---------- Portal screen ---------- */
+    .topbar { background: var(--primary-dark); color: rgba(255,255,255,0.75); font-size: 0.78rem; letter-spacing: 0.3px; padding: 0.45rem 1.6rem; display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap; }
+    .topbar i { color: var(--gold); margin-right: 4px; }
+    .header-container { background: var(--primary); box-shadow: var(--shadow); padding: 0.9rem 1.6rem; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; border-bottom: 3px solid var(--gold); }
+    .logo-container { display: flex; align-items: center; gap: 14px; }
+    .logo { height: 50px; width: 50px; object-fit: contain; border-radius: 50%; background: white; padding: 4px; box-shadow: 0 0 0 3px var(--gold); display: flex; align-items: center; justify-content: center; overflow: hidden; }
+    .logo img { width: 100%; height: 100%; object-fit: cover; }
+    .council-name { font-family: 'Playfair Display', serif; font-size: 1.15rem; font-weight: 700; color: #fff; line-height: 1.3; }
+    .council-name span { color: var(--gold-light); display: block; font-size: 0.78rem; font-family: 'Inter', sans-serif; font-weight: 400; letter-spacing: 0.5px; text-transform: uppercase; }
+    .header-right { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .logout-btn { padding: 0.5rem 0.85rem; background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.16); border-radius: var(--radius-sm); font-weight: 600; font-size: 0.8rem; color: #fff; display: flex; align-items: center; gap: 0.4rem; transition: var(--transition); }
+    .logout-btn:hover { background: rgba(255,255,255,0.16); }
+
+    .wrap { max-width: 1200px; margin: 0 auto; padding: 22px 22px 60px; }
+
+    .panel { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); box-shadow: var(--shadow-sm); padding: 1.3rem 1.4rem; margin-bottom: 20px; }
+    .panel h3 { font-family: 'Playfair Display', serif; color: var(--primary); font-size: 1.05rem; margin-bottom: 4px; display: flex; align-items: center; gap: 8px; }
+    .panel h3 i { color: var(--gold); }
+    .muted { color: var(--text-muted); font-size: 0.8rem; margin-bottom: 12px; }
+
+    .filters { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-bottom: 4px; }
+    .filters label { font-size: 0.82rem; font-weight: 700; }
+    .filters input, .filters select { border: 1.5px solid var(--border); border-radius: var(--radius-sm); padding: 0.55rem 0.75rem; font-family: inherit; font-size: 0.85rem; color: var(--text); background: var(--surface); }
+
+    .kpi-row { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; margin-bottom: 18px; }
+    .kpi-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 1.1rem 1.2rem; box-shadow: var(--shadow-sm); display: flex; align-items: center; gap: 14px; }
+    .kpi-icon { width: 46px; height: 46px; border-radius: 13px; display: flex; align-items: center; justify-content: center; font-size: 1.1rem; flex-shrink: 0; }
+    .kpi-card.c1 .kpi-icon { background: rgba(26,46,90,0.08); color: var(--primary); }
+    .kpi-card.c2 .kpi-icon { background: var(--warning-bg); color: var(--warning); }
+    .kpi-card.c3 .kpi-icon { background: var(--purple-bg); color: var(--purple); }
+    .kpi-card.c4 .kpi-icon { background: var(--success-bg); color: var(--success); }
+    .kpi-value { font-size: 1.4rem; font-weight: 800; color: var(--primary); font-family: 'Playfair Display', serif; line-height: 1.1; }
+    .kpi-label { font-size: 0.7rem; color: var(--text-muted); text-transform: uppercase; letter-spacing: 0.4px; font-weight: 600; margin-top: 2px; }
+
+    .zone-group { margin-bottom: 18px; }
+    .zone-group:last-child { margin-bottom: 0; }
+    .zone-title { font-size: 0.78rem; font-weight: 800; letter-spacing: 0.04em; text-transform: uppercase; color: var(--text-muted); padding: 0.5rem 0; border-bottom: 1px dashed var(--border); margin-bottom: 10px; display: flex; align-items: center; gap: 6px; }
+    .zone-title i { color: var(--gold); }
+
+    .loc-card { border: 1px solid var(--border); border-radius: var(--radius); padding: 0.85rem 1rem; margin-bottom: 10px; display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap; background: var(--surface); transition: var(--transition); }
+    .loc-card.is-collected { background: var(--success-bg); border-color: rgba(46,125,79,0.25); }
+    .loc-info { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; min-width: 200px; }
+    .loc-name { font-weight: 700; font-size: 0.9rem; color: var(--text); }
+    .loc-meta { color: var(--text-muted); font-size: 0.76rem; }
+    .loc-actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    .wt-btn { border: 1.5px solid var(--border); background: var(--surface-alt); border-radius: 999px; padding: 0.4rem 0.9rem; font-size: 0.78rem; font-weight: 700; color: var(--text); display: flex; align-items: center; gap: 6px; transition: var(--transition); }
+    .wt-btn:hover { border-color: var(--primary); }
+    .wt-btn.active { color: #fff; border-color: transparent; }
+    .wt-dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
+    .clear-btn { border: 1.5px solid var(--border); background: var(--surface); border-radius: 999px; padding: 0.4rem 0.8rem; font-size: 0.76rem; font-weight: 700; color: var(--text-muted); }
+    .clear-btn:hover { border-color: var(--danger); color: var(--danger); }
+    .tag { display: inline-block; border-radius: 999px; padding: 3px 9px; font-size: 0.7rem; font-weight: 700; }
+    .tag-pending { background: var(--warning-bg); color: var(--warning); }
+    .tag-collected { background: var(--success-bg); color: var(--success); }
+    .empty-state { text-align: center; color: var(--text-light); padding: 1.6rem; }
+    #msg { min-height: 18px; margin-bottom: 10px; font-size: 0.82rem; font-weight: 600; }
+
+    @media (max-width: 1180px) { .kpi-row { grid-template-columns: repeat(2, 1fr); } }
+    @media (max-width: 700px) { .loc-card { flex-direction: column; align-items: flex-start; } }
+</style>
+</head>
+<body class="login-mode" id="body">
+
+<!-- ================= LOGIN SCREEN ================= -->
+<div class="login-card" id="loginScreen">
+    <div class="login-brand">
+        <div class="mark"><i class="fas fa-user-nurse"></i></div>
+        <h1>Health Supervisor Portal</h1>
+        <p>Batticaloa Municipal Council &mdash; Garbage &amp; Road Collection</p>
+    </div>
+
+    <div class="login-error" id="loginError">
+        <i class="fas fa-circle-exclamation"></i> <span id="loginErrorText">Incorrect username or password.</span>
+    </div>
+
+    <form id="loginForm">
+        <div class="login-field">
+            <label for="loginUsername">Username</label>
+            <input type="text" id="loginUsername" placeholder="Your supervisor username" autocomplete="username" required>
+        </div>
+        <div class="login-field">
+            <label for="loginPassword">Password</label>
+            <input type="password" id="loginPassword" placeholder="Enter password" autocomplete="current-password" required>
+        </div>
+        <button type="submit" class="login-btn"><i class="fas fa-right-to-bracket"></i> Sign In</button>
+    </form>
+
+    <div class="login-hint">
+        Each Health Supervisor has a login created for their division by the Admin.<br>
+        Contact the Garbage Road Administration office if you don't have your credentials.
+    </div>
+</div>
+
+<!-- ================= PORTAL SCREEN ================= -->
+<div id="portalScreen" style="display:none;">
+    <div class="topbar">
+        <span><i class="fas fa-map-marker-alt"></i> Batticaloa Municipal Council &mdash; Health Supervisor Portal</span>
+        <span><i class="fas fa-clock"></i> <span id="datetime">--</span></span>
+    </div>
+
+    <div class="header-container">
+        <div class="logo-container">
+            <div class="logo"><img src="https://batticaloa.mc.gov.lk/wp-content/uploads/2025/01/cropped-logo-1-150x150.png" alt="MC Logo" onerror="this.parentElement.textContent='BMC'"></div>
+            <div class="council-name">
+                <span id="divisionName">Division</span>
+                <span>Mark Roads &amp; Shops Collected</span>
+            </div>
+        </div>
+        <div class="header-right">
+            <span style="color:#fff;font-size:0.82rem;opacity:0.85;" id="supervisorLabel"></span>
+            <button class="logout-btn" id="logoutBtn"><i class="fas fa-right-from-bracket"></i> Log Out</button>
+        </div>
+    </div>
+
+    <div class="wrap">
+        <div id="msg"></div>
+
+        <div class="panel">
+            <h3><i class="fas fa-calendar-check"></i> Collection Marking</h3>
+            <div class="muted">Tap a waste type to mark a road or shop as collected for the selected date. Tap again (or Clear) to undo.</div>
+            <div class="filters">
+                <label for="markDate">Date</label>
+                <input type="date" id="markDate">
+                <label for="markSearch">Search</label>
+                <input type="text" id="markSearch" placeholder="Filter by name">
+            </div>
+        </div>
+
+        <div class="kpi-row">
+            <div class="kpi-card c1"><div class="kpi-icon"><i class="fas fa-road"></i></div><div><div class="kpi-value" id="kpiRoads">0</div><div class="kpi-label">Roads</div></div></div>
+            <div class="kpi-card c2"><div class="kpi-icon"><i class="fas fa-store"></i></div><div><div class="kpi-value" id="kpiShops">0</div><div class="kpi-label">Shops</div></div></div>
+            <div class="kpi-card c3"><div class="kpi-icon"><i class="fas fa-circle-check"></i></div><div><div class="kpi-value" id="kpiCollected">0</div><div class="kpi-label">Collected</div></div></div>
+            <div class="kpi-card c4"><div class="kpi-icon"><i class="fas fa-hourglass-half"></i></div><div><div class="kpi-value" id="kpiPending">0</div><div class="kpi-label">Pending</div></div></div>
+        </div>
+
+        <div class="panel">
+            <h3><i class="fas fa-road"></i> Roads</h3>
+            <div id="roadsWrap"></div>
+        </div>
+
+        <div class="panel">
+            <h3><i class="fas fa-store"></i> Shops</h3>
+            <div id="shopsWrap"></div>
+        </div>
+    </div>
+</div>
+
+<script>
+    const API_BASE = '../staff_backend/api/';
+
+    async function apiRequest(path, options = {}) {
+        const response = await fetch(API_BASE + path, { credentials: 'same-origin', ...options });
+        const result = await response.json().catch(() => null);
+        if (!response.ok || !result || !result.ok) throw new Error((result && result.message) || `HTTP ${response.status}`);
+        return result.data;
+    }
+    function apiGet(path) { return apiRequest(path); }
+    function apiPost(path, body) {
+        return apiRequest(path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body || {}) });
+    }
+
+    function escapeHtml(str) { return String(str == null ? '' : str).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
+    function todayISO() { return new Date().toISOString().slice(0, 10); }
+    function showMsg(text, ok) { const m = document.getElementById('msg'); m.textContent = text; m.style.color = ok ? 'var(--success)' : 'var(--danger)'; if (text) setTimeout(() => { if (m.textContent === text) m.textContent = ''; }, 3000); }
+
+    let CURRENT_DIVISION = null; // { id, name } — the server is the source of truth via the session cookie
+
+    // ---------- Login ----------
+    async function tryRestoreSession() {
+        try {
+            const data = await apiGet('garbage_supervisor_check.php');
+            if (!data) return false;
+            showPortal({ id: data.divisionId, name: data.divisionName, supervisorName: data.name, supervisorUsername: data.username });
+            return true;
+        } catch (e) {
+            return false;
+        }
+    }
+
+    document.getElementById('loginForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const username = document.getElementById('loginUsername').value.trim();
+        const password = document.getElementById('loginPassword').value;
+        const errEl = document.getElementById('loginError');
+        try {
+            const data = await apiPost('garbage_supervisor_login.php', { username, password });
+            errEl.classList.remove('visible');
+            showPortal({ id: data.divisionId, name: data.divisionName, supervisorName: data.name, supervisorUsername: data.username });
+        } catch (err) {
+            document.getElementById('loginErrorText').textContent = err.message || 'Incorrect username or password.';
+            errEl.classList.add('visible');
+        }
+    });
+
+    function showPortal(division) {
+        CURRENT_DIVISION = division;
+        document.getElementById('body').classList.remove('login-mode');
+        document.getElementById('loginScreen').style.display = 'none';
+        document.getElementById('portalScreen').style.display = 'block';
+        document.getElementById('divisionName').textContent = division.name;
+        document.getElementById('supervisorLabel').textContent = (division.supervisorName || division.supervisorUsername) + ' · Health Supervisor';
+        document.getElementById('markDate').value = todayISO();
+        renderMarking();
+        document.getElementById('markDate').addEventListener('change', renderMarking);
+        document.getElementById('markSearch').addEventListener('input', renderMarking);
+    }
+
+    document.getElementById('logoutBtn').addEventListener('click', async () => {
+        try { await apiPost('garbage_supervisor_logout.php'); } catch (e) { /* best-effort */ }
+        CURRENT_DIVISION = null;
+        document.getElementById('body').classList.add('login-mode');
+        document.getElementById('portalScreen').style.display = 'none';
+        document.getElementById('loginScreen').style.display = 'block';
+        document.getElementById('loginForm').reset();
+        document.getElementById('loginError').classList.remove('visible');
+    });
+
+    // ---------- Marking ----------
+    function locationCardHtml(loc, locationType, mark, wasteTypes) {
+        const isCollected = !!(mark && mark.wasteTypeId);
+        const btns = wasteTypes.map(w => {
+            const active = mark && mark.wasteTypeId === w.id;
+            return `<button class="wt-btn ${active ? 'active' : ''}" style="${active ? `background:${w.colorHex};border-color:${w.colorHex};` : ''}" data-mark-loc="${loc.id}" data-loc-type="${locationType}" data-waste-type="${w.id}">
+                <span class="wt-dot" style="background:${active ? '#fff' : w.colorHex};"></span>${escapeHtml(w.typeName)}
+            </button>`;
+        }).join('');
+        return `<div class="loc-card ${isCollected ? 'is-collected' : ''}">
+            <div class="loc-info">
+                <span class="loc-name">${escapeHtml(loc.name)}</span>
+                ${locationType === 'road' && loc.zone ? `<span class="loc-meta">Zone ${escapeHtml(loc.zone)}</span>` : ''}
+                <span class="tag ${isCollected ? 'tag-collected' : 'tag-pending'}">${isCollected ? 'Collected' : 'Pending'}</span>
+            </div>
+            <div class="loc-actions">
+                ${btns}
+                ${isCollected ? `<button class="clear-btn" data-clear-loc="${loc.id}" data-loc-type="${locationType}"><i class="fas fa-rotate-left"></i> Clear</button>` : ''}
+            </div>
+        </div>`;
+    }
+
+    async function renderMarking() {
+        if (!CURRENT_DIVISION) return;
+
+        const date = document.getElementById('markDate').value || todayISO();
+        const search = document.getElementById('markSearch').value.trim().toLowerCase();
+
+        let data;
+        try {
+            data = await apiGet(`garbage_supervisor_data.php?date=${encodeURIComponent(date)}`);
+        } catch (err) {
+            showMsg(err.message || 'Could not load marking data.', false);
+            return;
+        }
+
+        const wasteTypes = data.wasteTypes;
+        const marksByKey = {};
+        data.marks.forEach(m => { marksByKey[m.roadId ? 'road:' + m.roadId : 'shop:' + m.shopId] = m; });
+
+        let roads = data.roads;
+        let shops = data.shops;
+        if (search) {
+            roads = roads.filter(l => l.name.toLowerCase().includes(search));
+            shops = shops.filter(l => l.name.toLowerCase().includes(search));
+        }
+        roads = [...roads].sort((a, b) => (a.zone || '').localeCompare(b.zone || '') || a.name.localeCompare(b.name));
+        shops = [...shops].sort((a, b) => a.name.localeCompare(b.name));
+
+        const collected = [
+            ...roads.filter(l => marksByKey['road:' + l.id] && marksByKey['road:' + l.id].wasteTypeId),
+            ...shops.filter(l => marksByKey['shop:' + l.id] && marksByKey['shop:' + l.id].wasteTypeId),
+        ].length;
+
+        document.getElementById('kpiRoads').textContent = roads.length;
+        document.getElementById('kpiShops').textContent = shops.length;
+        document.getElementById('kpiCollected').textContent = collected;
+        document.getElementById('kpiPending').textContent = (roads.length + shops.length) - collected;
+
+        if (wasteTypes.length === 0) {
+            document.getElementById('roadsWrap').innerHTML = '<div class="empty-state">No waste types have been configured yet. Contact the Admin.</div>';
+            document.getElementById('shopsWrap').innerHTML = '';
+            return;
+        }
+
+        // Group roads by zone
+        const zones = {};
+        roads.forEach(l => { const z = l.zone || '—'; (zones[z] = zones[z] || []).push(l); });
+        const zoneKeys = Object.keys(zones).sort();
+        document.getElementById('roadsWrap').innerHTML = roads.length === 0
+            ? '<div class="empty-state">No roads found for this division.</div>'
+            : zoneKeys.map(z => `
+                <div class="zone-group">
+                    <div class="zone-title"><i class="fas fa-map-pin"></i> Zone ${escapeHtml(z)}</div>
+                    ${zones[z].map(l => locationCardHtml(l, 'road', marksByKey['road:' + l.id], wasteTypes)).join('')}
+                </div>`).join('');
+
+        document.getElementById('shopsWrap').innerHTML = shops.length === 0
+            ? '<div class="empty-state">No shops found for this division.</div>'
+            : shops.map(l => locationCardHtml(l, 'shop', marksByKey['shop:' + l.id], wasteTypes)).join('');
+
+        document.querySelectorAll('[data-mark-loc]').forEach(btn => {
+            btn.addEventListener('click', () => markLocation(Number(btn.dataset.markLoc), btn.dataset.locType, Number(btn.dataset.wasteType), date));
+        });
+        document.querySelectorAll('[data-clear-loc]').forEach(btn => {
+            btn.addEventListener('click', () => markLocation(Number(btn.dataset.clearLoc), btn.dataset.locType, null, date));
+        });
+    }
+
+    async function markLocation(locationId, locationType, wasteTypeId, date) {
+        try {
+            const result = await apiPost('garbage_supervisor_mark.php', { locationId, locationType, wasteTypeId, date });
+            showMsg(result.wasteTypeId !== null ? 'Marked as collected.' : 'Marking cleared.', true);
+            renderMarking();
+        } catch (err) {
+            showMsg(err.message || 'Could not save marking.', false);
+        }
+    }
+
+    // ---------- clock ----------
+    function startClock() {
+        const el = document.getElementById('datetime');
+        const tick = () => { el.textContent = new Date().toLocaleString('en-GB', { weekday: 'short', day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit', second: '2-digit' }); };
+        tick();
+        setInterval(tick, 1000);
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+        startClock();
+        tryRestoreSession();
+    });
+</script>
+</body>
+</html>

@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<script>(function(){try{var s=JSON.parse(sessionStorage.getItem("bmc_staff_session")||"null");if(!s||!s.username){window.location.href="../../index.html";}}catch(e){window.location.href="../../index.html";}})();</script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Meeting Scheduler - Batticaloa Municipal Council</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+<style>
+    :root {
+        --primary: #1a2e5a;
+        --primary-dark: #0f1f40;
+        --primary-light: #243d7a;
+        --gold: #c9a227;
+        --gold-light: #e8bf45;
+        --gold-pale: #fef9ec;
+        --success: #2e7d4f;
+        --success-bg: rgba(46,125,79,0.08);
+        --danger: #c0392b;
+        --danger-bg: rgba(192,57,43,0.08);
+        --warning: #e67e22;
+        --warning-bg: rgba(230,126,34,0.08);
+        --info: #2980b9;
+        --info-bg: rgba(41,128,185,0.08);
+        --purple: #6c4fa1;
+        --purple-bg: rgba(108,79,161,0.08);
+        --bg: #f0f4f8;
+        --surface: #ffffff;
+        --surface-alt: #f7f9fc;
+        --border: #dde3ef;
+        --text: #1a2e5a;
+        --text-muted: #5a6a85;
+        --text-light: #8a96ab;
+        --shadow-sm: 0 1px 3px rgba(26,46,90,0.08);
+        --shadow: 0 4px 14px rgba(26,46,90,0.12);
+        --shadow-md: 0 8px 24px rgba(26,46,90,0.15);
+        --shadow-lg: 0 16px 48px rgba(26,46,90,0.18);
+        --radius-sm: 6px;
+        --radius: 10px;
+        --radius-lg: 16px;
+        --sidebar-w: 320px;
+        --transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: 'Inter', sans-serif; background: var(--bg); color: var(--text); line-height: 1.6; min-height: 100vh; }
+    a { color: inherit; }
+    button { font-family: inherit; cursor: pointer; }
+
+    /* ── TOPBAR / HEADER (shared portal chrome) ── */
+    .topbar {
+        background: var(--primary-dark); color: rgba(255,255,255,0.75);
+        font-size: 0.78rem; letter-spacing: 0.3px; padding: 0.45rem 1.6rem;
+        display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap;
+    }
+    .topbar i { color: var(--gold); margin-right: 4px; }
+    .header-container {
+        background: var(--primary); box-shadow: var(--shadow); padding: 0.9rem 1.6rem;
+        display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px;
+        border-bottom: 3px solid var(--gold);
+    }
+    .logo-container { display: flex; align-items: center; gap: 14px; }
+    .logo {
+        height: 50px; width: 50px; object-fit: contain; border-radius: 50%;
+        background: white; padding: 4px; box-shadow: 0 0 0 3px var(--gold);
+        display: flex; align-items: center; justify-content: center; overflow: hidden;
+    }
+    .logo img { width: 100%; height: 100%; object-fit: cover; }
+    .council-name { font-family: 'Playfair Display', serif; font-size: 1.15rem; font-weight: 700; color: #fff; line-height: 1.3; }
+    .council-name span { color: var(--gold-light); display: block; font-size: 0.78rem; font-family: 'Inter', sans-serif; font-weight: 400; letter-spacing: 0.5px; text-transform: uppercase; }
+    .header-right { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .home-button {
+        padding: 0.5rem 1rem; background: var(--gold); border-radius: var(--radius-sm);
+        font-weight: 600; font-size: 0.8rem; text-decoration: none; color: var(--primary-dark);
+        display: flex; align-items: center; gap: 0.4rem; transition: var(--transition); border: none;
+    }
+    .home-button:hover { background: var(--gold-light); transform: translateY(-1px); }
+    .tool-btn {
+        padding: 0.5rem 0.85rem; background: rgba(255,255,255,0.08); border: 1px solid rgba(255,255,255,0.16);
+        border-radius: var(--radius-sm); font-weight: 600; font-size: 0.8rem; color: #fff;
+        display: flex; align-items: center; gap: 0.4rem; transition: var(--transition);
+    }
+    .tool-btn:hover { background: rgba(255,255,255,0.16); }
+    .tool-btn.active { background: var(--gold); color: var(--primary-dark); border-color: var(--gold); }
+
+    /* ── LAYOUT ── */
+    .scheduler-shell { display: flex; align-items: flex-start; gap: 22px; max-width: 1500px; margin: 0 auto; padding: 22px 22px 60px; }
+
+    /* ── SIDEBAR: NEW MEETING FORM ── */
+    .form-sidebar {
+        width: var(--sidebar-w); flex-shrink: 0; background: var(--surface); border: 1px solid var(--border);
+        border-radius: var(--radius-lg); box-shadow: var(--shadow-sm); padding: 1.3rem 1.4rem;
+        transition: var(--transition); overflow: hidden;
+    }
+    .scheduler-shell.sidebar-collapsed .form-sidebar {
+        width: 0; padding: 1.3rem 0; border: none; opacity: 0; pointer-events: none;
+    }
+    .form-sidebar-title { font-family: 'Playfair Display', serif; font-size: 1.05rem; color: var(--primary); font-weight: 700; display: flex; align-items: center; gap: 8px; margin-bottom: 1.1rem; white-space: nowrap; }
+    .form-sidebar-title i { color: var(--gold); }
+    .form-field { margin-bottom: 1rem; }
+    .form-field label { display: block; font-size: 0.78rem; font-weight: 700; color: var(--text); margin-bottom: 6px; }
+    .form-field input[type="date"], .form-field input[type="time"], .form-field input[type="text"], .form-field select {
+        width: 100%; padding: 0.62rem 0.8rem; border-radius: var(--radius-sm); border: 1.5px solid var(--border);
+        font-family: inherit; font-size: 0.86rem; color: var(--text); background: var(--surface-alt); transition: var(--transition);
+    }
+    .form-field input:focus, .form-field select:focus { outline: none; border-color: var(--primary); background: #fff; box-shadow: 0 0 0 3px rgba(26,46,90,0.10); }
+    .form-check { display: flex; align-items: center; gap: 8px; margin-bottom: 1rem; }
+    .form-check input { width: 17px; height: 17px; accent-color: var(--primary); cursor: pointer; }
+    .form-check label { font-size: 0.82rem; font-weight: 600; color: var(--text); cursor: pointer; margin: 0; }
+    .form-field.time-field.hidden { display: none; }
+    .form-actions { display: flex; gap: 8px; margin-top: 1.3rem; }
+    .btn { padding: 0.7rem 1rem; border-radius: var(--radius-sm); font-weight: 700; font-size: 0.85rem; border: none; display: flex; align-items: center; justify-content: center; gap: 7px; transition: var(--transition); }
+    .btn.primary { background: var(--primary); color: #fff; flex: 1; }
+    .btn.primary:hover { background: var(--primary-light); }
+    .btn.ghost { background: var(--surface-alt); color: var(--text-muted); border: 1.5px solid var(--border); }
+    .btn.ghost:hover { color: var(--danger); border-color: var(--danger); }
+    .edit-banner {
+        display: none; align-items: center; gap: 8px; background: var(--gold-pale); color: #8a6d10;
+        border: 1px solid rgba(201,162,39,0.35); border-radius: var(--radius-sm); padding: 0.55rem 0.8rem;
+        font-size: 0.78rem; font-weight: 600; margin-bottom: 1rem;
+    }
+    .edit-banner.visible { display: flex; }
+
+    /* ── MAIN AREA ── */
+    .main-scheduler { flex: 1; min-width: 0; }
+    .records-toolbar {
+        display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px;
+        background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg);
+        box-shadow: var(--shadow-sm); padding: 1rem 1.3rem; margin-bottom: 18px;
+    }
+    .records-title { font-family: 'Playfair Display', serif; font-size: 1.05rem; font-weight: 700; color: var(--primary); display: flex; align-items: center; gap: 8px; }
+    .records-title i { color: var(--gold); }
+    .records-meta { font-size: 0.76rem; color: var(--text-light); font-weight: 500; margin-left: 4px; }
+    .toolbar-btns { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .pill-btn {
+        padding: 0.5rem 0.85rem; border-radius: 999px; font-size: 0.78rem; font-weight: 700;
+        border: 1.5px solid var(--border); background: var(--surface-alt); color: var(--text-muted);
+        display: flex; align-items: center; gap: 6px; transition: var(--transition);
+    }
+    .pill-btn:hover { border-color: var(--primary); color: var(--primary); }
+    .pill-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+
+    /* ── TABLE (List view) ── */
+    .table-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-lg); box-shadow: var(--shadow-sm); overflow: hidden; }
+    .table-scroll { overflow-x: auto; }
+    table.meetings-table { width: 100%; border-collapse: collapse; min-width: 720px; }
+    .meetings-table th {
+        text-align: left; font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.4px; color: var(--text-light);
+        font-weight: 700; padding: 0.75rem 1.1rem; background: var(--surface-alt); border-bottom: 1px solid var(--border); white-space: nowrap;
+    }
+    .meetings-table td { padding: 0.85rem 1.1rem; border-bottom: 1px solid var(--border); font-size: 0.85rem; vertical-align: middle; }
+    .meetings-table tbody tr:hover { background: var(--surface-alt); }
+    .meetings-table tbody tr:last-child td { border-bottom: none; }
+    .meetings-table tbody tr.is-past { opacity: 0.55; }
+    .date-cell { font-weight: 700; color: var(--primary); white-space: nowrap; }
+    .title-cell strong { color: var(--text); display: block; }
+    .empty-row td { text-align: center; color: var(--text-light); padding: 2.4rem 1rem; font-size: 0.9rem; }
+
+    .badge { display: inline-flex; align-items: center; gap: 5px; padding: 3px 11px; border-radius: 20px; font-size: 0.7rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.3px; white-space: nowrap; }
+    .badge.type-meeting { background: var(--info-bg); color: var(--info); }
+    .badge.type-event { background: var(--purple-bg); color: var(--purple); }
+    .badge.type-court-case { background: var(--danger-bg); color: var(--danger); }
+    .badge.type-presentation { background: var(--warning-bg); color: var(--warning); }
+    .badge.type-council-meeting { background: rgba(26,46,90,0.08); color: var(--primary); }
+    .badge.type-zoom-meeting { background: var(--success-bg); color: var(--success); }
+    .badge.type-closing-date { background: var(--gold-pale); color: #8a6d10; }
+
+    .action-cell { display: flex; gap: 6px; }
+    .icon-btn { width: 32px; height: 32px; border-radius: 8px; border: 1px solid var(--border); background: var(--surface-alt); color: var(--text-muted); display: flex; align-items: center; justify-content: center; transition: var(--transition); font-size: 0.8rem; }
+    .icon-btn:hover { transform: translateY(-1px); box-shadow: var(--shadow-sm); }
+    .icon-btn.edit:hover { color: var(--info); border-color: rgba(41,128,185,0.3); background: var(--info-bg); }
+    .icon-btn.del:hover { color: var(--danger); border-color: rgba(192,57,43,0.3); background: var(--danger-bg); }
+
+    /* ── CALENDAR view ── */
+    #calendarView { display: none; }
+    .cal-nav { display: flex; align-items: center; justify-content: center; gap: 18px; padding: 1rem; background: var(--surface); border: 1px solid var(--border); border-bottom: none; border-radius: var(--radius-lg) var(--radius-lg) 0 0; }
+    .cal-nav button { width: 34px; height: 34px; border-radius: 8px; border: 1px solid var(--border); background: var(--surface-alt); color: var(--text); display: flex; align-items: center; justify-content: center; }
+    .cal-nav button:hover { border-color: var(--primary); color: var(--primary); }
+    .cal-nav .cal-title { font-family: 'Playfair Display', serif; font-size: 1.1rem; font-weight: 700; color: var(--primary); min-width: 180px; text-align: center; }
+    .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); background: var(--surface); border: 1px solid var(--border); border-radius: 0 0 var(--radius-lg) var(--radius-lg); overflow: hidden; }
+    .cal-dow { text-align: center; font-size: 0.68rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.4px; color: var(--text-light); padding: 0.6rem 0; background: var(--surface-alt); border-bottom: 1px solid var(--border); }
+    .cal-cell { min-height: 108px; border-right: 1px solid var(--border); border-bottom: 1px solid var(--border); padding: 6px; overflow: hidden; }
+    .cal-cell:nth-child(7n) { border-right: none; }
+    .cal-cell.outside { background: var(--surface-alt); }
+    .cal-daynum { font-size: 0.78rem; font-weight: 700; color: var(--text-muted); margin-bottom: 4px; }
+    .cal-cell.is-today .cal-daynum { display: inline-flex; align-items: center; justify-content: center; width: 22px; height: 22px; border-radius: 50%; background: var(--primary); color: #fff; }
+    .cal-chip { font-size: 0.68rem; font-weight: 600; padding: 2px 6px; border-radius: 5px; margin-bottom: 3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; cursor: pointer; }
+    .cal-chip.type-meeting { background: var(--info-bg); color: var(--info); }
+    .cal-chip.type-event { background: var(--purple-bg); color: var(--purple); }
+    .cal-chip.type-court-case { background: var(--danger-bg); color: var(--danger); }
+    .cal-chip.type-presentation { background: var(--warning-bg); color: var(--warning); }
+    .cal-chip.type-council-meeting { background: rgba(26,46,90,0.1); color: var(--primary); }
+    .cal-chip.type-zoom-meeting { background: var(--success-bg); color: var(--success); }
+    .cal-chip.type-closing-date { background: var(--gold-pale); color: #8a6d10; }
+    .cal-more { font-size: 0.66rem; color: var(--text-light); font-weight: 600; }
+
+    /* ── TV DISPLAY MODE ── */
+    #displayMode { display: none; position: fixed; inset: 0; z-index: 2000; background: var(--primary-dark); flex-direction: column; }
+    #displayMode.active { display: flex; }
+    .dm-header { display: flex; align-items: center; justify-content: space-between; padding: 1.2rem 2rem; border-bottom: 3px solid var(--gold); flex-wrap: wrap; gap: 12px; }
+    .dm-brand { display: flex; align-items: center; gap: 16px; }
+    .dm-brand .logo { height: 58px; width: 58px; }
+    .dm-brand h1 { font-family: 'Playfair Display', serif; color: #fff; font-size: 1.5rem; }
+    .dm-brand span { color: var(--gold-light); text-transform: uppercase; letter-spacing: 1px; font-size: 0.85rem; }
+    .dm-controls { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .dm-font-group { display: flex; gap: 3px; background: rgba(255,255,255,0.08); border-radius: 999px; padding: 3px; }
+    .dm-font-group button { width: 30px; height: 30px; border-radius: 50%; border: none; background: transparent; color: rgba(255,255,255,0.7); font-weight: 800; }
+    .dm-font-group button.active { background: var(--gold); color: var(--primary-dark); }
+    .dm-body { flex: 1; overflow-y: auto; padding: 2rem 3rem; }
+    #displayMode.font-md .dm-body { font-size: 1.15rem; }
+    #displayMode.font-lg .dm-body { font-size: 1.5rem; }
+    .dm-table { width: 100%; border-collapse: collapse; background: rgba(255,255,255,0.03); border-radius: var(--radius-lg); overflow: hidden; }
+    .dm-table th {
+        text-align: left; padding: 1rem 1.4rem; background: rgba(255,255,255,0.06); color: var(--gold-light);
+        text-transform: uppercase; letter-spacing: 0.6px; font-size: 0.8em; border-bottom: 2px solid rgba(255,255,255,0.1);
+    }
+    .dm-table td { padding: 1.1rem 1.4rem; color: #fff; border-bottom: 1px solid rgba(255,255,255,0.08); }
+    .dm-table tr:last-child td { border-bottom: none; }
+    .dm-table tr.is-past { opacity: 0.4; }
+    .dm-empty { text-align: center; color: rgba(255,255,255,0.55); padding: 4rem 1rem; font-size: 1.1em; }
+
+    /* ── CONFIRM MODAL / TOAST ── */
+    .modal-overlay { position: fixed; inset: 0; background: rgba(15,31,64,0.55); display: none; align-items: center; justify-content: center; z-index: 3000; padding: 20px; }
+    .modal-overlay.active { display: flex; }
+    .modal-box { background: var(--surface); border-radius: var(--radius-lg); width: 100%; max-width: 400px; box-shadow: var(--shadow-lg); padding: 1.6rem; text-align: center; }
+    .modal-box i.warn-icon { font-size: 2rem; color: var(--warning); margin-bottom: 10px; }
+    .modal-box h3 { font-family: 'Playfair Display', serif; color: var(--primary); margin-bottom: 6px; }
+    .modal-box p { color: var(--text-muted); font-size: 0.87rem; margin-bottom: 1.2rem; }
+    .modal-actions { display: flex; gap: 10px; }
+    .btn-modal { flex: 1; padding: 0.72rem; border-radius: var(--radius-sm); font-weight: 700; font-size: 0.85rem; border: none; }
+    .btn-modal.danger { background: var(--danger); color: #fff; }
+    .btn-modal.danger:hover { background: #a53024; }
+    .btn-modal.ghost { background: var(--surface-alt); color: var(--text); border: 1.5px solid var(--border); }
+
+    .toast-container { position: fixed; top: 20px; right: 20px; z-index: 4000; display: flex; flex-direction: column; gap: 8px; }
+    .toast { padding: 0.8rem 1.2rem; border-radius: var(--radius-sm); font-size: 0.84rem; font-weight: 600; display: flex; align-items: center; gap: 8px; box-shadow: var(--shadow-md); animation: toastIn 0.3s ease-out; max-width: 360px; }
+    .toast.success { background: #d4edda; color: #155724; border: 1px solid #c3e6cb; }
+    .toast.info { background: #d1ecf1; color: #0c5460; border: 1px solid #bee5eb; }
+    @keyframes toastIn { from { opacity: 0; transform: translateX(40px); } to { opacity: 1; transform: translateX(0); } }
+    @keyframes toastOut { from { opacity: 1; transform: translateX(0); } to { opacity: 0; transform: translateX(40px); } }
+
+    /* ── PRINT ── */
+    @media print {
+        #bmc-portal-bar, .topbar, .header-container, .form-sidebar, .records-toolbar, #calendarView, .toast-container, #displayMode { display: none !important; }
+        body { background: #fff; }
+        .scheduler-shell { padding: 0; display: block; }
+        .table-card { box-shadow: none; border: none; }
+        .action-cell { display: none !important; }
+    }
+
+    /* ── RESPONSIVE ── */
+    @media (max-width: 980px) {
+        .scheduler-shell { flex-direction: column; }
+        .form-sidebar { width: 100%; }
+        .scheduler-shell.sidebar-collapsed .form-sidebar { width: 100%; height: 0; padding: 0; }
+    }
+</style>
+</head>
+<body>
+<div id="bmc-portal-bar" style="background:#0f1f40;color:#fff;padding:9px 18px;font-family:Inter,Arial,sans-serif;font-size:0.82rem;display:flex;align-items:center;justify-content:space-between;gap:12px;position:relative;z-index:500;">
+  <a href="../../dashboard.html" style="color:#e8bf45;text-decoration:none;font-weight:600;display:flex;align-items:center;gap:6px;">&larr; Back to Staff Dashboard</a>
+  <span id="bmc-portal-user" style="opacity:0.85;"></span>
+</div>
+<script>document.addEventListener("DOMContentLoaded",function(){try{var s=JSON.parse(sessionStorage.getItem("bmc_staff_session")||"null");var el=document.getElementById("bmc-portal-user");if(s&&el)el.textContent=s.username+" · "+s.role+" · Batticaloa MC Staff Portal";}catch(e){}});</script>
+
+<div class="toast-container" id="toastContainer"></div>
+
+<div class="topbar">
+    <span><i class="fas fa-map-marker-alt"></i> Batticaloa Municipal Council &mdash; Staff Portal</span>
+    <span><i class="fas fa-clock"></i> <span id="datetime">--</span></span>
+</div>
+
+<div class="header-container">
+    <div class="logo-container">
+        <div class="logo"><img src="https://batticaloa.mc.gov.lk/wp-content/uploads/2025/01/cropped-logo-1-150x150.png" alt="MC Logo" onerror="this.parentElement.textContent='BMC'"></div>
+        <div class="council-name">
+            Meeting Scheduler
+            <span>Council Meetings &amp; Events Calendar</span>
+        </div>
+    </div>
+    <div class="header-right">
+        <button class="tool-btn" id="btnDisplayMode" title="Show on TV Display"><i class="fas fa-tv"></i> Display Mode</button>
+        <button class="tool-btn" id="btnFullscreen" title="Full Screen"><i class="fas fa-expand"></i> Full Screen</button>
+        <button class="tool-btn" id="btnExport" title="Export CSV"><i class="fas fa-download"></i> Export</button>
+        <button class="tool-btn" id="btnPrint" title="Print"><i class="fas fa-print"></i> Print</button>
+        <button class="tool-btn" id="btnToggleSidebar" title="Toggle Sidebar"><i class="fas fa-bars"></i></button>
+        <a href="../../dashboard.html" class="home-button"><i class="fas fa-home"></i> Home</a>
+    </div>
+</div>
+
+<div class="scheduler-shell" id="schedulerShell">
+
+    <!-- New Meeting form sidebar -->
+    <aside class="form-sidebar" id="formSidebar">
+        <div class="form-sidebar-title"><i class="fas fa-calendar-plus"></i> New Meeting</div>
+
+        <div class="edit-banner" id="editBanner"><i class="fas fa-pen"></i> <span>Editing an existing meeting</span></div>
+
+        <form id="meetingForm">
+            <input type="hidden" id="meetingId">
+
+            <div class="form-field">
+                <label for="f-date">Date *</label>
+                <input type="date" id="f-date" required>
+            </div>
+
+            <div class="form-check">
+                <input type="checkbox" id="f-fullday">
+                <label for="f-fullday">Full Day Meeting</label>
+            </div>
+
+            <div class="form-field time-field" id="timeField">
+                <label for="f-time">Time *</label>
+                <input type="time" id="f-time" value="09:00">
+            </div>
+
+            <div class="form-field">
+                <label for="f-title">Title *</label>
+                <input type="text" id="f-title" placeholder="Meeting title" required>
+            </div>
+
+            <div class="form-field">
+                <label for="f-venue">Venue *</label>
+                <input type="text" id="f-venue" placeholder="Venue" required>
+            </div>
+
+            <div class="form-field">
+                <label for="f-type">Type *</label>
+                <select id="f-type" required>
+                    <option value="" disabled selected>-- Select --</option>
+                    <option value="Meeting">Meeting</option>
+                    <option value="Event">Event</option>
+                    <option value="Court Case">Court Case</option>
+                    <option value="Presentation">Presentation</option>
+                    <option value="Council Meeting">Council Meeting</option>
+                    <option value="Zoom Meeting">Zoom Meeting</option>
+                    <option value="Closing Date">Closing Date</option>
+                </select>
+            </div>
+
+            <div class="form-actions">
+                <button type="submit" class="btn primary" id="btnSubmit"><i class="fas fa-check"></i> Submit</button>
+                <button type="reset" class="btn ghost" id="btnClear"><i class="fas fa-rotate-left"></i> Clear</button>
+            </div>
+        </form>
+    </aside>
+
+    <!-- Main area -->
+    <main class="main-scheduler">
+        <div class="records-toolbar">
+            <div>
+                <span class="records-title"><i class="fas fa-list-check"></i> Meeting Records</span>
+                <span class="records-meta" id="recordsMeta">Latest first</span>
+            </div>
+            <div class="toolbar-btns">
+                <button class="pill-btn" id="btnShowPast"><i class="fas fa-eye"></i> Show Past</button>
+                <button class="pill-btn active" id="btnViewList"><i class="fas fa-list"></i> List</button>
+                <button class="pill-btn" id="btnViewCalendar"><i class="fas fa-calendar-days"></i> Calendar</button>
+            </div>
+        </div>
+
+        <!-- List view -->
+        <div class="table-card" id="listView">
+            <div class="table-scroll">
+                <table class="meetings-table">
+                    <thead>
+                        <tr>
+                            <th>Date</th>
+                            <th>Time</th>
+                            <th>Title</th>
+                            <th>Venue</th>
+                            <th>Type</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tableBody"></tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- Calendar view -->
+        <div id="calendarView">
+            <div class="cal-nav">
+                <button id="calPrev"><i class="fas fa-chevron-left"></i></button>
+                <div class="cal-title" id="calTitle">Month Year</div>
+                <button id="calNext"><i class="fas fa-chevron-right"></i></button>
+                <button class="pill-btn" id="calToday" style="margin-left:8px;">Today</button>
+            </div>
+            <div class="cal-grid" id="calGrid"></div>
+        </div>
+    </main>
+</div>
+
+<!-- TV Display Mode -->
+<div id="displayMode">
+    <div class="dm-header">
+        <div class="dm-brand">
+            <div class="logo"><img src="https://batticaloa.mc.gov.lk/wp-content/uploads/2025/01/cropped-logo-1-150x150.png" alt="MC Logo" onerror="this.parentElement.textContent='BMC'"></div>
+            <div>
+                <h1>Batticaloa Municipal Council</h1>
+                <span>Meeting Scheduler &mdash; Display View</span>
+            </div>
+        </div>
+        <div class="dm-controls">
+            <button class="tool-btn" id="dmShowPast"><i class="fas fa-eye"></i> Show Past</button>
+            <div class="dm-font-group">
+                <button data-size="sm">A</button>
+                <button data-size="md" class="active">A</button>
+                <button data-size="lg">A</button>
+            </div>
+            <button class="tool-btn" id="dmFullscreen"><i class="fas fa-expand"></i> Fullscreen</button>
+            <button class="tool-btn" id="dmExit"><i class="fas fa-xmark"></i> Exit</button>
+        </div>
+    </div>
+    <div class="dm-body">
+        <table class="dm-table">
+            <thead>
+                <tr><th>Date</th><th>Time</th><th>Meeting Title</th><th>Venue</th><th>Type</th></tr>
+            </thead>
+            <tbody id="dmTableBody"></tbody>
+        </table>
+    </div>
+</div>
+
+<!-- Delete confirm modal -->
+<div class="modal-overlay" id="modalDelete">
+    <div class="modal-box">
+        <i class="fas fa-triangle-exclamation warn-icon"></i>
+        <h3>Confirm Deletion</h3>
+        <p>This meeting will be permanently removed. This cannot be undone.</p>
+        <div class="modal-actions">
+            <button class="btn-modal ghost" id="delCancel">Cancel</button>
+            <button class="btn-modal danger" id="delConfirm">Yes, Delete</button>
+        </div>
+    </div>
+</div>
+
+<script src="../../assets/session.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

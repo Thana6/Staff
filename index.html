@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Staff Login - Batticaloa Municipal Council</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body class="login-body">
+
+<div class="login-card">
+    <div class="login-brand">
+        <div class="mark"><i class="fas fa-landmark-dome"></i></div>
+        <h1>Batticaloa Municipal Council</h1>
+        <p>Staff Portal &mdash; Sign in to continue</p>
+    </div>
+
+    <div class="login-error" id="login-error">
+        <i class="fas fa-circle-exclamation"></i> <span id="login-error-text">Incorrect username or password.</span>
+    </div>
+
+    <form id="login-form">
+        <div class="login-field">
+            <label for="username">Username</label>
+            <select id="username" required>
+                <option value="" disabled selected>Select your branch username</option>
+                <option value="Admin">Admin</option>
+                <option value="AR">AR</option>
+                <option value="MR">MR</option>
+                <option value="ET">ET</option>
+                <option value="Acct">Acct</option>
+                <option value="PLU">PLU</option>
+                <option value="Health">Health</option>
+                <option value="Works">Works</option>
+            </select>
+        </div>
+        <div class="login-field">
+            <label for="password">Password</label>
+            <input type="password" id="password" placeholder="Enter password" required autocomplete="current-password">
+        </div>
+        <button type="submit" class="login-btn"><i class="fas fa-right-to-bracket"></i> Sign In</button>
+    </form>
+
+    <div class="login-hint">
+        Internal staff access only.<br>
+        Reference: <strong>batticaloa.mc.gov.lk/staff</strong>
+    </div>
+</div>
+
+<script src="assets/session.js?v=2"></script>
+<script src="assets/auth.js?v=2"></script>
+</body>
+</html>

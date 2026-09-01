@@ -1,0 +1,8 @@
+{
+    "name": "batticaloa-mc/gps-dashboard",
+    "description": "Web dashboard for garbage truck GPS reports from ProTrack365",
+    "require": {
+        "php": ">=7.4",
+        "phpoffice/phpspreadsheet": "^1.29"
+    }
+}

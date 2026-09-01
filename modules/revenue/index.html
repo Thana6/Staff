@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Revenue - Batticaloa Municipal Council</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/style.css">
+<script>(function(){try{var s=JSON.parse(sessionStorage.getItem("bmc_staff_session")||"null");if(!s||!s.username){window.location.href="../../index.html";}}catch(e){window.location.href="../../index.html";}})();</script>
+</head>
+<body style="background:var(--bg);">
+
+<div id="bmc-portal-bar" style="background:#0f1f40;color:#fff;padding:9px 18px;font-family:Inter,Arial,sans-serif;font-size:0.82rem;display:flex;align-items:center;justify-content:space-between;gap:12px;">
+  <a href="../../dashboard.html" style="color:#e8bf45;text-decoration:none;font-weight:600;">&larr; Back to Staff Dashboard</a>
+  <span id="bmc-portal-user" style="opacity:0.85;"></span>
+</div>
+
+<div class="placeholder-wrap">
+    <div class="placeholder-icon"><i class="fas fa-sack-dollar"></i></div>
+    <span class="badge-status">Coming Soon</span>
+    <h1>Revenue</h1>
+    <p>Council revenue collection across taxes, licenses, and fees.</p>
+    <a class="placeholder-back" href="../../dashboard.html"><i class="fas fa-arrow-left"></i> Back to Staff Dashboard</a>
+</div>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+    try {
+        var s = JSON.parse(sessionStorage.getItem("bmc_staff_session") || "null");
+        var el = document.getElementById("bmc-portal-user");
+        if (s && el) el.textContent = s.username + " \u00b7 " + s.role + " \u00b7 Batticaloa MC Staff Portal";
+    } catch (e) {}
+});
+</script>
+</body>
+</html>
